@@ -1,0 +1,40 @@
+
+  ▄███████▄  Obliterate v0.1.0
+  █  ███  █  Large v2 · low effort · sandboxed
+  ▀███▄███▀  ~/my-app
+   ▀ ▀ ▀ ▀
+
+
+  ❯ ask me
+
+  ● I need a decision.
+
+  ● Asked 1 question
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  ┃
+  ┃  Questions
+  ┃
+  ┃  Which greeting style should I use?
+  ┃
+  ┃  1. Formal
+  ┃     Good evening, name.
+  ┃  2. Casual
+  ┃     hey name!
+  ┃  3. Type your own answer
+  ┃
+  ┃  ↑↓ select  enter submit  esc dismiss
+  ┃
+

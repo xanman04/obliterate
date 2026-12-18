@@ -1,0 +1,109 @@
+#!/usr/bin/python3 -I
+# `git` shim inside the sandbox (UX only, not a security boundary: calling /usr/bin/git
+# directly just hits the read-only .git, and the broker vets every request itself).
+# - add / commit, and `diff --cached|--staged`, go to the broker (agent branch obl/<id>).
+# - `git status` shows the broker's staged set for the obl branch, then the local status.
+# - Writes to the user's state (checkout, switch, restore, reset, stash, branch/tag
+#   writes, merge, rebase, push, pull, fetch, config writes, ...) go to the broker, which
+#   answers "needs approval" without running them.
+# - Everything else (log, show, plain diff, branch listing, ...) runs the real git locally.
+import json, os, socket, subprocess, sys
+
+SOCK = "/run/obl/broker.sock"
+GIT = "/usr/bin/git"
+argv = sys.argv[1:]
+
+# leading top-level options the shim understands; anything else goes to the real git
+cwd = os.getcwd()
+lead = []
+while argv and argv[0] in ("-C", "--no-pager", "-P", "--no-optional-locks"):
+    if argv[0] == "-C" and len(argv) > 1:
+        cwd = os.path.join(cwd, argv[1])
+        lead += argv[:2]
+        argv = argv[2:]
+    elif argv[0] == "-C":
+        break
+    else:
+        lead.append(argv[0])
+        argv = argv[1:]
+
+BROKER = {"add", "commit"}
+APPROVAL = {"checkout", "switch", "restore", "reset", "merge", "rebase", "cherry-pick", "revert",
+            "am", "push", "pull", "fetch", "clone", "rm", "mv", "update-ref", "symbolic-ref",
+            "submodule", "gc", "prune", "repack"}
+BRANCH_WRITE = {"-d", "-D", "--delete", "-m", "-M", "--move", "-c", "-C", "--copy", "-f", "--force",
+                "-u", "--set-upstream-to", "--unset-upstream", "--edit-description", "-t", "--track"}
+
+
+def positional(args):
+    return [a for a in args if not a.startswith("-")]
+
+
+def route(argv):
+    if not argv:
+        return "local"
+    sub, rest = argv[0], argv[1:]
+    if sub in BROKER or sub in APPROVAL:
+        return "broker"
+    if sub == "status":
+        return "local" if any(a.startswith("--porcelain") or a == "-z" for a in rest) else "status"
+    if sub == "diff":
+        return "broker" if ("--cached" in rest or "--staged" in rest) else "local"
+    if sub == "branch":
+        listing = not positional(rest) or "--list" in rest or "-l" in rest
+        return "local" if listing and not BRANCH_WRITE & set(rest) else "broker"
+    if sub == "tag":
+        return "local" if not positional(rest) or "-l" in rest or "--list" in rest else "broker"
+    if sub == "stash":
+        return "local" if rest[:1] in (["list"], ["show"]) else "broker"
+    if sub == "config":
+        reads = {"--get", "--get-all", "--get-regexp", "-l", "--list", "get", "list"}
+        if reads & set(rest) or len(positional(rest)) == 1:
+            return "local"
+        return "broker"
+    if sub == "remote":
+        return "local" if not rest or rest[0] in ("-v", "--verbose", "show", "get-url") else "broker"
+    if sub == "worktree":
+        return "local" if rest[:1] == ["list"] else "broker"
+    if sub == "notes":
+        return "local" if not rest or rest[0] in ("list", "show") else "broker"
+    return "local"
+
+
+def ask(args):
+    s = socket.socket(socket.AF_UNIX)
+    s.connect(SOCK)
+    try:
+        s.sendall((json.dumps({"argv": args, "cwd": cwd}) + "\n").encode())
+    except (BrokenPipeError, ConnectionResetError):
+        pass    # a busy broker answers and closes without reading; the answer can still be read
+    data = b""
+    while not data.endswith(b"\n"):
+        try:
+            chunk = s.recv(65536)
+        except ConnectionResetError:
+            break
+        if not chunk:
+            break
+        data += chunk
+    return json.loads(data or b'{"rc":1,"out":"obl: no reply from the git broker\\n","status":"error"}')
+
+
+r = route(argv)
+if r == "local" or not os.path.exists(SOCK):
+    os.execv(GIT, ["git"] + lead + argv)
+if r == "status":
+    try:
+        b = ask(["status"] + [a for a in argv[1:] if a in ("-s", "--short")])
+        sys.stdout.write(b.get("out", ""))
+    except (OSError, ValueError):
+        sys.stdout.write("obl: git broker not reachable; showing the local status only\n")
+    sys.stdout.flush()
+    sys.exit(subprocess.run([GIT] + lead + argv).returncode)
+try:
+    b = ask(argv)
+except (OSError, ValueError) as e:
+    sys.stderr.write(f"obl: git broker not reachable ({e})\n")
+    sys.exit(1)
+sys.stdout.write(b.get("out", ""))
+sys.exit(b.get("rc", 1))

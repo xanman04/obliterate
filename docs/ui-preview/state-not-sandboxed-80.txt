@@ -1,0 +1,24 @@
+
+  ▄███████▄  Obliterate v0.1.0
+  █  ███  █  Large v2 · low effort ·  NOT SANDBOXED
+  ▀███▄███▀  ~/my-app
+   ▀ ▀ ▀ ▀
+  /help for commands · /memory for saved notes · /cost for spend
+
+  ────────────────────────────────────────────────────────────────────────────
+  ❯ Ask anything… "Fix a TODO in the codebase"
+  ────────────────────────────────────────────────────────────────────────────
+  ctrl+p for commands              session $0.04 / $0.50  ·  day $0.11 / $1.00
+
+
+
+
+
+
+
+
+
+
+
+
+

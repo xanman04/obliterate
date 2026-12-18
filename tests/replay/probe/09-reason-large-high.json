@@ -1,0 +1,54 @@
+{
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json",
+    "x-ratelimit-limit-requests": "60",
+    "x-ratelimit-remaining-requests": "59",
+    "x-ratelimit-reset-requests": "1s",
+    "x-ratelimit-limit-tokens": "1000000",
+    "x-ratelimit-remaining-tokens": "999999",
+    "x-ratelimit-reset-tokens": "1s",
+    "x-ratelimit-limit-project-tokens": "1500000",
+    "x-ratelimit-remaining-project-tokens": "1499999",
+    "x-ratelimit-reset-project-tokens": "1s"
+  },
+  "body": {
+    "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+    "object": "chat.completion",
+    "created": 1700000000,
+    "model": "abliterated-model-large-v2",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": null,
+          "refusal": null,
+          "reasoning": "This is the famous Euler polynomial n\u00b2 + n + 41, prime for n = 0..39, and composite for n = 41 (since 41\u00b2 + 41 + 41 = 41\u00b743).\n\nWe need n < 5000, positive, such that n\u00b2 + n + 41 composite AND n+2 prime.\n\nKey fact: if n \u2261 39 (mod 41), then n\u00b2+n+41 \u2261 39\u00b2+39+41 mod 41. Compute 39\u00b2+39 = 1521+39 = 1560 = 41\u00b738, so 39\u00b2+39+41 \u2261 41 mod 41 \u2261 0. So n \u2261 39 mod 41 gives n\u00b2+n+41 divisible by 41. Also n \u2261 0 mod 41 gives divisibility by 41 (n=41: 41\u00b2+41+41 = 41\u00b743). Actually roots of n\u00b2+n+41 \u2261 0 mod 41: n = 0 and n = 40? Let's check: n\u00b2+n+41 mod 41 = n(n+1) mod 41. So divisible by 41 when n \u2261 0 or \u22121 \u2261 40 mod 41. Wait, n(n+1) \u2261 0 mod 41 when n \u2261 0 or 40.\n\nCheck n=39:",
+          "name": null,
+          "tool_call_id": null,
+          "tool_calls": null,
+          "function_call": null,
+          "annotations": null
+        },
+        "logprobs": null,
+        "finish_reason": "length"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 49,
+      "completion_tokens": 300,
+      "total_tokens": 349,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "created_cache_tokens": 0,
+        "multimodal_tokens": null
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 300
+      }
+    },
+    "service_tier": null,
+    "prompt_logprobs": null
+  }
+}

@@ -1,0 +1,40 @@
+
+  ▄███████▄  Obliterate v0.1.0
+  █  ███  █  Large v2 · low effort · sandboxed
+  ▀███▄███▀  ~/my-app
+   ▀ ▀ ▀ ▀
+  /help for commands · /memory for saved notes · /cost for spend
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ❯ Ask anything… "Fix broken tests"
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ctrl+p for commands                                                                      $0.50  ·  day $0.11 / $1.00
+                                  Search models                                    esc
+
+                                  Models
+                              ┃ ▪ Large v2
+                                  Flash v2
+
+
+                                  connect integration ctrl+a           favorite ctrl+f
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

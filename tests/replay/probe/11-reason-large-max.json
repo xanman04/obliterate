@@ -1,0 +1,54 @@
+{
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json",
+    "x-ratelimit-limit-requests": "60",
+    "x-ratelimit-remaining-requests": "59",
+    "x-ratelimit-reset-requests": "1s",
+    "x-ratelimit-limit-tokens": "1000000",
+    "x-ratelimit-remaining-tokens": "999999",
+    "x-ratelimit-reset-tokens": "1s",
+    "x-ratelimit-limit-project-tokens": "1500000",
+    "x-ratelimit-remaining-project-tokens": "1499999",
+    "x-ratelimit-reset-project-tokens": "1s"
+  },
+  "body": {
+    "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+    "object": "chat.completion",
+    "created": 1700000000,
+    "model": "abliterated-model-large-v2",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": null,
+          "refusal": null,
+          "reasoning": "We need to find all positive integers $n < 5000$ such that:\n1. $n^2 + n + 41$ is composite\n2. $n + 2$ is prime\n\nFirst, let me recall the famous fact about $n^2 + n + 41$: it's prime for $n = 0, 1, \\ldots, 39$, and for $n = 40$, we get $40^2 + 40 + 41 = 1681 = 41^2$, which is composite.\n\nAlso note that $n^2 + n + 41 = n(n+1) + 41$.\n\nKey observation: If $n \\equiv 0 \\pmod{41}$, then $n^2 + n + 41 \\equiv 0 \\pmod{41}$, and for $n \\geq 41$, $n^2 + n + 41 > 41$, so it's composite. Similarly if $n \\equiv 40 \\pmod{41}$: then $n^2 + n + 41 \\equiv 1600 + 40 + 41 = 1681 \\equiv 0 \\pmod{41}$. Let me verify: $40^2 + 40 + 41 = 1681 = 41^2$. So if $n \\equiv 40 \\pmod{41}$, then $n^2",
+          "name": null,
+          "tool_call_id": null,
+          "tool_calls": null,
+          "function_call": null,
+          "annotations": null
+        },
+        "logprobs": null,
+        "finish_reason": "length"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 49,
+      "completion_tokens": 300,
+      "total_tokens": 349,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "created_cache_tokens": 0,
+        "multimodal_tokens": null
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 300
+      }
+    },
+    "service_tier": null,
+    "prompt_logprobs": null
+  }
+}

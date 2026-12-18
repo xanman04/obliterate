@@ -1,0 +1,40 @@
+
+  ▄███████▄  Obliterate v0.1.0
+  █  ███  █  Large v2 · low effort · sandboxed
+  ▀███▄███▀  ~/my-app
+   ▀ ▀ ▀ ▀
+
+
+  ❯ delegate
+
+  ● Delegating.
+
+  ● General Subagent — Check the tests
+
+  ● Looking at the tests now. This takes a while.
+
+
+     ↳ General finished · Check the tests
+
+  ● Back.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ❯
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ctrl+p for commands · auto-accept               10.1K (8%)               session $0.04 / $0.50  ·  day $0.11 / $1.00
+

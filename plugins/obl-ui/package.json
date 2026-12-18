@@ -1,0 +1,1 @@
+{ "name": "obl-ui", "private": true, "type": "module", "description": "obl status area and toasts (TUI plugin)" }

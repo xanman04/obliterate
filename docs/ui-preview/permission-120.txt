@@ -1,0 +1,40 @@
+
+  ▄███████▄  Obliterate v0.1.0
+  █  ███  █  Large v2 · low effort · sandboxed
+  ▀███▄███▀  ~/my-app
+   ▀ ▀ ▀ ▀
+
+
+  ❯ fix it
+
+  ● Fixing the greeting.
+
+  ▲ Edit(hello.py)
+
+
+
+
+
+
+
+
+
+
+
+
+  ┃
+  ┃  △ Permission required
+  ┃    → Edit hello.py
+  ┃
+  ┃   1   import sys                                                                                              █
+  ┃   2                                                                                                           █
+  ┃   3                                                                                                           █
+  ┃   4   def greet(name):                                                                                        █
+  ┃   5 -     print("hello " + name)                                                                              ▀
+  ┃   5 +     print("hello " + name + "!")
+  ┃   6
+  ┃
+  ┃
+  ┃   Allow once   Always allow   Reject                                 ctrl+f fullscreen  ⇆ select  enter confirm
+  ┃
+

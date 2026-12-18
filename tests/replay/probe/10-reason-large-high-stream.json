@@ -1,0 +1,2540 @@
+{
+  "status": 200,
+  "headers": {
+    "Content-Type": "text/event-stream; charset=utf-8",
+    "x-ratelimit-limit-requests": "60",
+    "x-ratelimit-remaining-requests": "59",
+    "x-ratelimit-reset-requests": "1s",
+    "x-ratelimit-limit-tokens": "1000000",
+    "x-ratelimit-remaining-tokens": "999999",
+    "x-ratelimit-reset-tokens": "1s",
+    "x-ratelimit-limit-project-tokens": "1500000",
+    "x-ratelimit-remaining-project-tokens": "1499999",
+    "x-ratelimit-reset-project-tokens": "1s"
+  },
+  "body": {
+    "chunks": [
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "role": "assistant",
+              "content": ""
+            },
+            "logprobs": null,
+            "finish_reason": null
+          }
+        ],
+        "prompt_token_ids": null,
+        "prompt_text": null
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "E"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "uler's polynomial"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " n\u00b2+n"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "+41 is prime for n=0"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "..39"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": ", and"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " n"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "=40 gives 41"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "\u00b2."
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " So"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " n="
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "40 gives composite."
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " Also n\u00b2"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "+n+41 composite for many"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " other"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " n,"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " e"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": ".g., n ="
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " 41: 41\u00b2+41"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "+41 = 41\u00b7"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "43. Also"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " n=44"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": ": 44\u00b2+44+41"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " = 44"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "\u00b746"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "?"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " Check"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": ": 44\u00b2+44+41"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " = 1936+44"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "+41 ="
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " 2021 = 43"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "\u00b747. Indeed"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " for"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " any"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " n, if"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " n \u2261 -"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "1..."
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " Let"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "'s find"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " all n"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "<5000 with"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " n\u00b2+n+41 composite AND"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " n+2 prime.\n\nKey"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " fact: n\u00b2+n+41 ="
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " q"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " composite"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " means"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " q has a prime factor p"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " \u2264 sqrt"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "(q)"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " < ~"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "71"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": ". For"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " n"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "<5000, q"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " < 25"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": ",000,04"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "1, sqrt \u2248 500"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "0. So prime factors p up"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " to 4"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "999 possible"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": ".\n\nBut"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " classic"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " characterization"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": ": n\u00b2+n+41 is"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " divisible by"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " 41 when"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " n \u2261 0 or"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " 40 mod 41 ("
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "since n\u00b2+n"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " \u2261"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " 0 mod 41 means"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " n\u2261"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "0 or -1)."
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " For such"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " n, q"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " = 41\u00b7"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "(something >"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " 41) so"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " composite as"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " long as q"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " > 41\u00b2"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": ", i.e., n \u2265 40"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "."
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " Actually"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " n"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "=0"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": ":"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " q=41 prime."
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " n=40: q=41\u00b2"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "."
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " n="
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "41: composite"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": ". Any"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " n \u2261 0 or 40"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " mod 41 with n \u2265 40"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " gives composite.\n\nBut there"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " are other n"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " where q is"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " composite with other"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " factors"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "!"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " E.g., n=44"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": ": 2021="
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "43\u00b747."
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " 202"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "1 = 43\u00b747,"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " and 202"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "1 = 44\u00b2+44+"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "41. Note"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " 43"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "\u00b747 = ("
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "44-"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "1)(44+3)?"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " Hmm, 43"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "\u00b747 = 2021. Actually"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " n"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "\u00b2+n+41 = (n+"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "... )"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "? Note"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " ("
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "n -"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " 40)(n + 41"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": ")? ="
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " n\u00b2 +"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " n - 1640. No"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": ".\n\nInteresting"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": ": q"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "(n"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": ") for"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " n=40"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " gives"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " 41\u00b2. q"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "(41"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": ")="
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "41\u00b743. q(44)="
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": "43\u00b747?"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " Check"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " pattern"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": ": q(n) divisible"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " by p"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " when n \u2261 roots"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " of"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " n\u00b2+n+41 mod p."
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " For"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning": " p"
+            },
+            "logprobs": null,
+            "finish_reason": "length",
+            "stop_reason": null,
+            "token_ids": null
+          }
+        ]
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-v2",
+        "choices": [],
+        "usage": {
+          "prompt_tokens": 49,
+          "total_tokens": 549,
+          "completion_tokens": 500,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "created_cache_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 500
+          }
+        }
+      }
+    ]
+  }
+}

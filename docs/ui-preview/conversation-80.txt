@@ -1,0 +1,24 @@
+       4 - def greet(name):
+       5 -     print("hello " + name)
+       4 + def greet(name="world"):
+       5 +     print(f"hello {name}!")
+       6
+       7
+       8   if __name__ == "__main__":
+       9       greet(sys.argv[1])
+
+  ● Done. greet now has a default and ends with an exclamation mark.
+
+    - default name is world
+    - uses an f-string
+
+    greet()  # hello world!
+
+    Run it with python hello.py.
+
+
+  ────────────────────────────────────────────────────────────────────────────
+  ❯
+  ────────────────────────────────────────────────────────────────────────────
+  ctrl+p for commands  10.1K (8%)  session $0.04 / $0.50  ·  day $0.11 / $1.00
+

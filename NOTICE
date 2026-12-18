@@ -1,0 +1,60 @@
+Obliterate (obl) third-party notices
+====================================
+
+OpenCode
+--------
+The files in patches/ are patches against OpenCode v2.5.1 (https://github.com/anomalyco/opencode). They contain
+lines of OpenCode's source code (as context and as removed lines) and they modify that code. The patched program
+that `scripts/apply-patches.sh` produces is a modified version of OpenCode. OpenCode is distributed under the
+following licence, which applies to it and to those parts of the patches:
+
+MIT License
+
+Copyright (c) 2025 opencode
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Syntax-highlighting grammars and queries
+----------------------------------------
+Tree-sitter grammars (wasm) and highlight queries are not part of this repository. scripts/fetch-parsers.sh
+downloads them into assets/parsers/ from the upstream projects, and checks them against the sums in
+assets/parsers/SHA256SUMS. The licences of those projects (MIT and Apache-2.0, with the exceptions noted there) are
+listed in assets/parsers/LICENSES.md. Each downloaded file remains under its own project's licence, and the
+copyright notices are kept in the upstream repositories named in that list.
+
+ansi-regex
+----------
+The ANSI escape pattern in plugins/obl-lean/core.ts (the ANSI constant) is taken from ansi-regex 6.3.0
+(https://github.com/chalk/ansi-regex), under the following licence:
+
+MIT License
+
+Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Other code
+----------
+No other third-party source code is copied into this repository. The provider response fixtures in tests/replay/
+and the model list in tests/stub_provider/models.json are recorded API metadata with identifiers replaced by
+dummies.

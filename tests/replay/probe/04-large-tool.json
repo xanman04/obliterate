@@ -1,0 +1,62 @@
+{
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json",
+    "x-ratelimit-limit-requests": "60",
+    "x-ratelimit-remaining-requests": "59",
+    "x-ratelimit-reset-requests": "1s",
+    "x-ratelimit-limit-tokens": "1000000",
+    "x-ratelimit-remaining-tokens": "999999",
+    "x-ratelimit-reset-tokens": "1s",
+    "x-ratelimit-limit-project-tokens": "1500000",
+    "x-ratelimit-remaining-project-tokens": "1499999",
+    "x-ratelimit-reset-project-tokens": "1s"
+  },
+  "body": {
+    "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+    "object": "chat.completion",
+    "created": 1700000000,
+    "model": "abliterated-model-large-v2",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": null,
+          "refusal": null,
+          "name": null,
+          "tool_call_id": null,
+          "tool_calls": [
+            {
+              "id": "call_0000000000000002",
+              "type": "function",
+              "function": {
+                "name": "get_weather",
+                "arguments": "{\"city\": \"Paris\"}"
+              }
+            }
+          ],
+          "function_call": null,
+          "annotations": null
+        },
+        "logprobs": null,
+        "finish_reason": "tool_calls"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 166,
+      "completion_tokens": 12,
+      "total_tokens": 178,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "created_cache_tokens": 128,
+        "multimodal_tokens": null
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "service_tier": null,
+    "prompt_logprobs": null
+  }
+}

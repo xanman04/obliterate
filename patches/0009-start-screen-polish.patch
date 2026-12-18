@@ -1,0 +1,44 @@
+diff --git a/packages/tui/src/feature-plugins/home/footer.tsx b/packages/tui/src/feature-plugins/home/footer.tsx
+index 4a0a5c35..f12b5a85 100644
+--- a/packages/tui/src/feature-plugins/home/footer.tsx
++++ b/packages/tui/src/feature-plugins/home/footer.tsx
+@@ -9,7 +9,7 @@ export function homeFooterVisibility(width: number) {
+   return {
+     mcpCommand: width >= 64,
+     pluginCommand: width >= 80,
+-    version: width >= 64,
++    version: false,
+   }
+ }
+ 
+diff --git a/packages/tui/src/routes/home.tsx b/packages/tui/src/routes/home.tsx
+index b34c9f2e..3e4a46ab 100644
+--- a/packages/tui/src/routes/home.tsx
++++ b/packages/tui/src/routes/home.tsx
+@@ -84,11 +84,11 @@ export function Home() {
+ 
+   return (
+     <>
+-      <box flexGrow={1} paddingLeft={1} paddingRight={1}>
++      <box flexGrow={1} paddingLeft={2} paddingRight={2}>
+         <Header />
+         <box flexShrink={0} paddingBottom={1}>
+           <text fg={theme.text.muted} wrapMode="none" truncate>
+-            /help for commands · ctrl+p for the command palette
++            /help for commands · /memory for saved notes · /cost for spend
+           </text>
+         </box>
+         <UpdateNotification width={logoWidth()} />
+diff --git a/packages/tui/src/routes/session/permission.tsx b/packages/tui/src/routes/session/permission.tsx
+index 3618f19e..1a4dd84e 100644
+--- a/packages/tui/src/routes/session/permission.tsx
++++ b/packages/tui/src/routes/session/permission.tsx
+@@ -325,7 +325,7 @@ function RejectPrompt(props: {
+           <text fg={theme.text.base}>Reject permission</text>
+         </box>
+         <box paddingLeft={1}>
+-          <text fg={theme.text.muted}>Tell OpenCode what to do differently</text>
++          <text fg={theme.text.muted}>Tell the agent what to do differently</text>
+         </box>
+       </box>
+       <box

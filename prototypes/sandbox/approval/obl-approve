@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""obl approve: the approval pane (run it in a second terminal, OUTSIDE the sandbox).
+
+Attaches to the session's approval service (pane.sock in a private 0700 directory the
+sandbox can't see), checks that the service is a same-user host process, and shows one
+request at a time. Keys: y = allow once, s = allow for this obl session (exact argv +
+directory + permission), n = deny. No answer before the timeout = deny.
+
+Anti-spoofing: every piece of request text is escaped and shell-quoted by
+approval_common.render_request, so the agent can't draw on this terminal. Before each
+request the terminal input is flushed and keys are ignored for half a second (the
+service enforces the same delay), so a key pressed for one request can't answer the next.
+
+usage: obl-approve [--dir DIR]   (default: the only $XDG_RUNTIME_DIR/obl-approve-* dir)
+"""
+import argparse, glob, os, select, socket, sys, termios, time, tty
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import approval_common as C  # noqa: E402
+
+KEYS = {ord("y"): "once", ord("Y"): "once", ord("s"): "session", ord("S"): "session",
+        ord("n"): "deny", ord("N"): "deny"}
+WORDS = {"once": "allow once", "session": "allow for this obl session", "deny": "deny",
+         "timeout": "no answer in time: denied", "withdrawn": "withdrawn by the agent side: not run",
+         "session-grant": "allowed by session grant"}
+
+
+def out(s):
+    b = s.encode(C.OUT_ENCODING, "replace")
+    while b:
+        b = b[os.write(1, b):]
+
+
+def find_dir(arg):
+    if arg:
+        return os.path.abspath(arg)
+    rt = os.environ.get("XDG_RUNTIME_DIR", "")
+    dirs = sorted(glob.glob(os.path.join(glob.escape(rt), "obl-approve-*"))) if rt else []
+    if len(dirs) == 1:
+        return dirs[0]
+    if not dirs:
+        sys.exit("obl approve: no running obl session found (start obl first, or pass --dir)")
+    sys.exit("obl approve: several obl sessions are running; pass --dir with one of:\n  "
+             + "\n  ".join(C.shell_quote_visible(d) for d in dirs))
+
+
+def connect(d):
+    C.check_private_dir(d)
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    s.settimeout(5)
+    s.connect(os.path.join(d, "pane.sock"))
+    pid, uid, ns = C.peer_info(s)
+    if uid != os.getuid() or ns != C.own_pidns():
+        raise C.PeerRefused("the process behind pane.sock is not a same-user host process")
+    s.settimeout(None)
+    return s
+
+
+def main():
+    ap = argparse.ArgumentParser(description="obl approval pane")
+    ap.add_argument("--dir")
+    a = ap.parse_args()
+    if not (os.isatty(0) and os.isatty(1)):
+        sys.exit("obl approve needs a terminal")
+    enc = (sys.stdout.encoding or "").lower().replace("-", "")
+    C.set_ascii(enc != "utf8")
+    try:
+        sock = connect(find_dir(a.dir))
+    except (OSError, C.PeerRefused) as e:
+        sys.exit(f"obl approve: cannot attach: {C.text_visible(str(e))}")
+    C.send_msg(sock, {"op": "pane", "v": 1})
+    rd = C.LineReader(sock)
+    hello = rd.read_one(5)
+    if not isinstance(hello, dict) or hello.get("type") != "hello":
+        why = hello.get("reason", "no answer") if isinstance(hello, dict) else "no answer"
+        sys.exit(f"obl approve: refused by the approval service: {C.text_visible(str(why))}")
+    session = str(hello.get("session", ""))
+    fd = 0
+    old = termios.tcgetattr(fd)
+    try:
+        tty.setcbreak(fd)   # no echo, no line buffering; Ctrl-C still works
+        out(f"obl approve: attached to session {C.text_visible(session)}; waiting for requests (Ctrl-C quits)\n")
+        loop(sock, rd, fd, session)
+    except KeyboardInterrupt:
+        out("\nobl approve: detached; waiting requests stay queued until they time out\n")
+    finally:
+        termios.tcsetattr(fd, termios.TCSAFLUSH, old)
+
+
+def loop(sock, rd, fd, session):
+    cur = None              # request message currently shown
+    accept_at = 0.0
+    prompt = False          # key prompt visible (guard over)
+    awaiting = False        # decision sent, waiting for the service
+    while True:
+        wait = 0.05 if (cur and not prompt) else 1.0
+        r, _, _ = select.select([sock, fd], [], [], wait)
+        now = time.monotonic()
+        if cur and not prompt and not awaiting and now >= accept_at:
+            termios.tcflush(fd, termios.TCIFLUSH)   # anything typed during the guard is dropped
+            out("\r\x1b[2K" + C.PROMPT_KEYS + " ")
+            prompt = True
+        if fd in r:
+            data = os.read(fd, 1024)
+            if not data:
+                return
+            if cur and prompt and not awaiting:
+                for b in data:
+                    d = KEYS.get(b)
+                    if d:
+                        C.send_msg(sock, {"type": "decision", "id": cur["id"], "decision": d})
+                        awaiting = True
+                        out(f"\n-> {WORDS[d]} (sent)\n")
+                        break
+            # everything else (stale keys, keys during the guard, after a decision) is dropped
+        if sock in r and not rd.fill():
+            out("\nobl approve: the approval service has gone (session ended)\n")
+            return
+        while True:
+            m = rd.next()
+            if m is None:
+                break
+            t = m.get("type") if isinstance(m, dict) else None
+            if t == "request":
+                cur, prompt, awaiting = m, False, False
+                try:
+                    snap = C.validate_snapshot(m.get("snapshot"))
+                except C.Invalid as e:
+                    out(f"\nobl approve: malformed request from the service ({C.text_visible(str(e))}); not shown\n")
+                    cur = None
+                    continue
+                width = os.get_terminal_size(1).columns if os.isatty(1) else 80
+                lines = C.render_request(snap, width=width, color=not os.environ.get("NO_COLOR"),
+                                         session=session, queued=int(m.get("queued", 0)),
+                                         remaining=m.get("remaining"), full_file=str(m.get("file") or ""))
+                lines += C.prose("", "  ", C.ONCE_NOTE, width)
+                lines += C.prose("", "  ", C.SESSION_NOTE, width)
+                out("\x1b[H\x1b[J" + "\n".join(lines) + "\n" + C.PROMPT_WAIT)
+                termios.tcflush(fd, termios.TCIFLUSH)
+                accept_at = time.monotonic() + C.GUARD_SECONDS
+            elif t in ("resolved", "expired"):
+                if cur and m.get("id") == cur["id"]:
+                    out(f"\nrequest {str(cur['id'])[:12]}: {WORDS.get(m.get('decision'), 'closed')}\n"
+                        "waiting for requests\n")
+                    cur, prompt, awaiting = None, False, False
+                    termios.tcflush(fd, termios.TCIFLUSH)
+            elif t == "ignored":
+                if cur and m.get("id") == cur["id"]:
+                    out(f"\nthe service ignored that key ({C.text_visible(str(m.get('why')))}); press again\n")
+                    awaiting, prompt = False, False
+                    accept_at = time.monotonic() + C.GUARD_SECONDS
+                    termios.tcflush(fd, termios.TCIFLUSH)
+            elif t == "info":
+                out(f"\nnote: {C.text_visible(str(m.get('text', '')))[:300]}\n")
+                if cur and not awaiting:
+                    out(C.PROMPT_KEYS + " " if prompt else C.PROMPT_WAIT)
+            elif t == "refused":
+                out(f"\nobl approve: refused: {C.text_visible(str(m.get('reason', '')))}\n")
+                return
+
+
+if __name__ == "__main__":
+    main()

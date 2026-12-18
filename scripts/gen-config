@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Turn a provider profile (providers/<name>.toml) plus the shared role
+definitions (config/roles.json) into an OpenCode config (JSON, which
+opencode.jsonc accepts). The logic is launcher/genconfig.py, shared with the launcher.
+
+    scripts/gen-config providers/stub.toml [--base-url URL] [-o FILE]
+    scripts/gen-config abliteration
+
+Python standard library only (tomllib).
+"""
+import argparse
+import json
+import sys
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from launcher.genconfig import ConfigError, build  # noqa: E402
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("profile", help="path to a profile .toml, or a name in providers/")
+    ap.add_argument("--base-url", help="override the provider base URL (e.g. the stub's port)")
+    ap.add_argument("--roles", default=str(ROOT / "config" / "roles.json"))
+    ap.add_argument("-o", "--output", help="write here instead of stdout")
+    a = ap.parse_args()
+    p = Path(a.profile)
+    if not p.exists():
+        p = ROOT / "providers" / (a.profile + ".toml")
+    profile = tomllib.loads(p.read_text())
+    roles = json.loads(Path(a.roles).read_text())
+    try:
+        out = json.dumps(build(profile, roles, a.base_url), indent=2) + "\n"
+    except ConfigError as e:
+        sys.exit(str(e))
+    if a.output:
+        Path(a.output).write_text(out)
+    else:
+        sys.stdout.write(out)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,24 @@
+       4 - def greet(name):
+       5 -     print("hello " + name)
+       4 + def greet(name="world"):
+       5 +     print(f"hello {name}!")
+       6
+       7
+       8
+       9      Search commands                                  esc
+
+  ● Done.     Suggested
+          ┃   Switch session                              ctrl+x l
+    - defa    New session                                 ctrl+x n
+    - uses    Switch model                                ctrl+x m
+              Open settings
+    greet(
+
+    Run it with python hello.py.
+
+
+  ────────────────────────────────────────────────────────────────────────────
+  ❯
+  ────────────────────────────────────────────────────────────────────────────
+  ctrl+p for commands  10.1K (8%)  session $0.04 / $0.50  ·  day $0.11 / $1.00
+

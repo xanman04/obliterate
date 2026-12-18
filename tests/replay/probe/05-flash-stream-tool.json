@@ -1,0 +1,177 @@
+{
+  "status": 200,
+  "headers": {
+    "Content-Type": "text/event-stream; charset=utf-8",
+    "x-ratelimit-limit-requests": "60",
+    "x-ratelimit-remaining-requests": "59",
+    "x-ratelimit-reset-requests": "1s",
+    "x-ratelimit-limit-tokens": "1000000",
+    "x-ratelimit-remaining-tokens": "999999",
+    "x-ratelimit-reset-tokens": "1s",
+    "x-ratelimit-limit-project-tokens": "1500000",
+    "x-ratelimit-remaining-project-tokens": "1499999",
+    "x-ratelimit-reset-project-tokens": "1s"
+  },
+  "body": {
+    "chunks": [
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-flash-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "role": "assistant",
+              "content": ""
+            },
+            "logprobs": null,
+            "finish_reason": null
+          }
+        ],
+        "prompt_token_ids": null,
+        "prompt_text": null
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-flash-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "tool_calls": [
+                {
+                  "id": "call_0000000000000002",
+                  "type": "function",
+                  "index": 0,
+                  "function": {
+                    "name": "get_weather"
+                  }
+                }
+              ]
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ],
+        "kv_transfer_params": null
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-flash-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "tool_calls": [
+                {
+                  "index": 0,
+                  "function": {
+                    "arguments": "{\"city\": \""
+                  }
+                }
+              ]
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ],
+        "kv_transfer_params": null
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-flash-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "tool_calls": [
+                {
+                  "index": 0,
+                  "function": {
+                    "arguments": "Tokyo"
+                  }
+                }
+              ]
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ],
+        "kv_transfer_params": null
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-flash-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "tool_calls": [
+                {
+                  "index": 0,
+                  "function": {
+                    "arguments": "\"}"
+                  }
+                }
+              ]
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ],
+        "kv_transfer_params": null
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-flash-v2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {},
+            "logprobs": null,
+            "finish_reason": "tool_calls",
+            "stop_reason": null,
+            "token_ids": null,
+            "weight_versions": null
+          }
+        ],
+        "kv_transfer_params": null
+      },
+      {
+        "id": "chatcmpl-00000000-0000-0000-0000-000000000001",
+        "object": "chat.completion.chunk",
+        "created": 1700000000,
+        "model": "abliterated-model-large-flash-v2",
+        "choices": [],
+        "usage": {
+          "prompt_tokens": 276,
+          "total_tokens": 315,
+          "completion_tokens": 39,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "created_cache_tokens": 256
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      }
+    ]
+  }
+}

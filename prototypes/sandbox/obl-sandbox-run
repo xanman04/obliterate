@@ -1,0 +1,364 @@
+#!/usr/bin/env bash
+# The obl outer sandbox: runs CMD inside one bubblewrap sandbox; every descendant of CMD
+# inherits it.
+#
+# usage: obl-sandbox-run --project DIR [--rw DIR]... [--ro DIR]...
+#                        [--bridge HOST_SOCK] [--broker HOST_SOCK] [--shim DIR]
+#                        [--quarantine DIR] [--info-file FILE]
+#                        -- CMD [ARGS]...
+#
+# Policy (allowlist, Flatpak style):
+#   - fresh user/pid/net/ipc/uts/cgroup namespaces, nested user namespaces disabled,
+#     sandbox dies with the launcher, PID namespace kills every leftover on exit
+#   - filesystem: /usr, /etc, /opt read-only; / read-only; private /tmp and /run;
+#     /home is an empty read-only tmpfs, only the project (+ --rw dirs) writable and
+#     --ro dirs readable. Everything else under /home is not mounted at all.
+#   - secret files anywhere in the project (no depth limit, node_modules included, symlinked ones
+#     through to their target) are masked with /dev/null at launch; certificate bundles and
+#     node_modules' public material are not. Directories nobody can read or search are covered with
+#     an empty read-only one of mode 0000. The identities of the masked files go to
+#     INFO-FILE.masked, for broker-git.py.
+#   - control entries (.git .obl .opencode .agents .claude .codex .vscode .idea .zed
+#     .cursor .devcontainer .husky .envrc .mcp.json, bare repositories, and for every repository
+#     in the tree its core.hooksPath dir, included configs and the targets of symlinks in its
+#     hooks directory):
+#     every one that EXISTS anywhere in the tree at launch (node_modules included) is a
+#     read-only MOUNT POINT: it cannot be written, renamed, deleted or replaced. One that
+#     is a symlink is put back by the watcher, and its target is the read-only mount.
+#     ABSENT directory entries at the root get a read-only placeholder (removed at
+#     exit). NEW ones anywhere else (and root .envrc/.mcp.json) are moved to --quarantine by control-watcher.py, which runs
+#     outside the sandbox (inotify, plus periodic and final sweeps). Fails closed if
+#     the watcher cannot start. Git writes go through broker-git.py via a `git` shim.
+#   - network: no interfaces except a private loopback. The only way out is the
+#     model bridge: a host unix socket bind-mounted at /run/obl/model.sock and
+#     exposed on 127.0.0.1:$OBL_BRIDGE_PORT inside by socat.
+#   - environment is cleared; only an allowlist of variables is passed in
+set -euo pipefail
+
+project="" bridge="" broker="" shim="" quarantine="" info_file="" watch=1
+HERE=$(cd "$(dirname "$(realpath "$0")")" && pwd)
+rw=() ro=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --project) project=$(realpath -e "$2"); shift 2 ;;
+    --rw) rw+=("$(realpath -e "$2")"); shift 2 ;;
+    --ro) ro+=("$(realpath -e "$2")"); shift 2 ;;
+    --bridge) bridge=$(realpath -e "$2"); shift 2 ;;
+    --broker) broker=$(realpath -e "$2"); shift 2 ;;
+    --shim) shim=$(realpath -e "$2"); shift 2 ;;
+    --quarantine) mkdir -p "$2"; quarantine=$(realpath -e "$2"); shift 2 ;;
+    --info-file) info_file=$2; shift 2 ;;
+    --) shift; break ;;
+    *) echo "obl-sandbox-run: unknown option $1" >&2; exit 2 ;;
+  esac
+done
+[ -n "$project" ] && [ $# -gt 0 ] || { echo "usage: see header" >&2; exit 2; }
+command -v bwrap >/dev/null || { echo "obl-sandbox-run: bwrap missing, refusing to run unsandboxed" >&2; exit 3; }
+[ "$watch" = 0 ] || [ -n "$quarantine" ] || { echo "obl-sandbox-run: --quarantine DIR required" >&2; exit 2; }
+
+port=${OBL_BRIDGE_PORT:-18080}
+args=(
+  --unshare-all --unshare-user --disable-userns
+  --die-with-parent
+  --hostname obl-sandbox
+  --clearenv
+)
+
+# Mirror the host's merged-/usr symlinks (/bin -> usr/bin etc.).
+args+=(--ro-bind /usr /usr)
+for l in /bin /sbin /lib /lib64 /lib32; do
+  if [ -L "$l" ]; then args+=(--symlink "$(readlink "$l")" "$l")
+  elif [ -d "$l" ]; then args+=(--ro-bind "$l" "$l"); fi
+done
+args+=(--ro-bind /etc /etc --ro-bind-try /opt /opt --ro-bind /sys /sys)
+args+=(--proc /proc --dev /dev --tmpfs /tmp --tmpfs /run --dir /run/obl)
+
+# /home: empty, then only what is explicitly allowed.
+args+=(--tmpfs /home --dir "$HOME")
+for d in "${ro[@]}"; do args+=(--ro-bind "$d" "$d"); done
+for d in "${rw[@]}"; do args+=(--bind "$d" "$d"); done
+args+=(--bind "$project" "$project")
+
+forbid=(--forbid "$project"); for d in "${rw[@]}"; do forbid+=(--forbid "$d"); done
+# Modes an earlier, killed watcher left opened up are put back first, before anything below
+# looks into the tree (a directory locked again after the scan would break its binds).
+if [ "$watch" = 1 ] && { compgen -G "$(dirname "$quarantine")/.obl-restore/*.journal" || compgen -G "$quarantine/.obl-restore/*.journal"; } >/dev/null; then
+  python3 "$HERE/control-watcher.py" --recover-only --root "$project" --quarantine "$quarantine" "${forbid[@]}" \
+    --session "recover-$$" --ignore /dev/null --ignore-ino /dev/null --log "$quarantine/.log" || true
+fi
+
+# Control entries. A read-only bind of an entry onto itself makes it a mount point
+# in the sandbox's mount namespace: rename(2), renameat2(RENAME_EXCHANGE), unlink(2)
+# and rmdir(2) on it fail with EBUSY, and nothing under it can change (EROFS).
+cdirs=(.git .obl .opencode .agents .claude .codex .vscode .idea .zed .cursor .devcontainer .husky)
+cfiles=(.envrc .mcp.json)
+ignore=()          # paths the watcher must never touch (pinned or ours)
+placeholder_dirs=()
+pins=() ros=() links=() masks=() covers=() cover_src=""
+# One scan of the whole tree (control-watcher.py plan-links) finds everything at once:
+#  - every EXISTING control entry anywhere in the tree, node_modules included (VS Code's git
+#    integration and Claude Code can be started in any subdirectory), and every bare repository;
+#  - where entries lead that only point somewhere: symlinks, .git files (worktree, submodule, bare
+#    layout), core.hooksPath, included configs, links inside hooks directories (see plan_links());
+#    bwrap can't mount on a symlink, those are kept by the watcher;
+#  - the secret files to mask, and the directories nobody can read or search, which are covered
+#    with an empty one (so that the session can't chmod its way in).
+# Files created later are not masked (Codex and srt do the same: globs are expanded when the
+# sandbox starts).
+planner=(python3 -I "$HERE/control-watcher.py" plan-links)
+[ -z "$info_file" ] || planner+=(--masked-out "$info_file.masked" --notes-out "$info_file.notes")
+planned=0
+while IFS= read -r -d '' kind && IFS= read -r -d '' f; do
+  case $kind in
+    pin) pins+=(--bind "$f" "$f") ;;
+    ro) ros+=(--ro-bind "$f" "$f"); ignore+=("$f") ;;
+    absent) ros+=(--perms 0555 --tmpfs "$f" --remount-ro "$f"); placeholder_dirs+=("$f"); ignore+=("$f") ;;
+    link|guard) links+=("$kind" "$f") ;;
+    mask) masks+=(--ro-bind /dev/null "$f") ;;
+    cover)   # one empty, unreadable directory is the source of every cover (bwrap takes 9000 arguments at most)
+      [ -n "$cover_src" ] || { cover_src=$(mktemp -d "${TMPDIR:-/tmp}/obl-cover.XXXXXX") && chmod 000 "$cover_src"; }
+      covers+=(--ro-bind "$cover_src" "$f") ;;
+    end) planned=1 ;;
+  esac
+done < <("${planner[@]}" "$project" "${rw[@]}")
+[ "$planned" = 1 ] || { [ -z "$cover_src" ] || rmdir "$cover_src"; echo "obl-sandbox-run: cannot resolve the control entries; refusing to run" >&2; exit 4; }
+args+=("${pins[@]}" "${ros[@]}")     # pins first: a later mount at or above a path hides it
+# 3. ABSENT root directory entries: empty read-only placeholders, so they cannot be
+#    created (git ignores empty directories, so the host repo sees no change).
+for n in "${cdirs[@]}"; do
+  p="$project/$n"
+  if [ ! -e "$p" ] && [ ! -L "$p" ]; then
+    args+=(--perms 0555 --tmpfs "$p" --remount-ro "$p"); placeholder_dirs+=("$p"); ignore+=("$p")
+  fi
+done
+# The placeholder dirs themselves are created below, right before the watcher starts (here
+# and not by bwrap, so that the watcher can record their identity first).
+# Absent root FILE entries (.envrc, .mcp.json) get no placeholder: a placeholder file
+# would show up in the user's `git status` (and could be committed) for the whole
+# session. They are covered by the watcher like deep entries.
+args+=("${covers[@]}" "${masks[@]}")
+if [ "${#args[@]}" -gt 8500 ]; then   # bwrap refuses more than 9000 arguments
+  [ -z "$cover_src" ] || rmdir "$cover_src"
+  echo "obl-sandbox-run: this project needs too many mounts (${#args[@]} arguments: control entries, secret files, locked directories); refusing to run" >&2; exit 4
+fi
+
+if [ -n "$bridge" ]; then args+=(--bind "$bridge" /run/obl/model.sock); fi
+if [ -n "$broker" ]; then args+=(--bind "$broker" /run/obl/broker.sock); fi
+
+# /home skeleton and root tmpfs read-only once all mount points exist
+# (non-recursive: the project, --rw dirs and /tmp stay writable).
+args+=(--remount-ro /home --remount-ro /)
+
+# The command must not share our process group: kill(0, SIGKILL) inside reaches every member,
+# also those outside the PID namespace (this shell). So it gets its own session. Exception:
+# our stdin is our controlling terminal (run straight from a shell). A terminal belongs to one
+# session, so a new one would lose Ctrl+C, resize and job control. Then job.py below makes the
+# command a foreground process group of its own instead. With TIOCSTI still allowed by the
+# kernel (terminal injection) it's always a new session.
+job=()
+own_tty() {   # is stdin the controlling terminal of our session? (fields of proc_pid_stat(5))
+  [ -t 0 ] || return 1
+  local l nr; read -r l < "/proc/$$/stat"; read -r _ _ _ _ nr _ <<< "${l##*) }"
+  [ "$(stat -Lc '%Hr:%Lr' /proc/self/fd/0)" = "$(( (nr >> 8) & 0xfff )):$(( (nr & 0xff) | ((nr >> 12) & 0xfff00) ))" ]
+}
+if [ "$(cat /proc/sys/dev/tty/legacy_tiocsti 2>/dev/null || echo 1)" = 0 ] && own_tty; then
+  # Runs inside, before CMD. The classic job-control dance of a shell (glibc manual,
+  # "Implementing a Shell"), for one job. It is not dumpable, so CMD can't ptrace it to get at
+  # our process group.
+  job=(/usr/bin/python3 -I -c '
+import ctypes, os, signal, sys
+ctypes.CDLL(None).prctl(4, 0, 0, 0, 0)                  # PR_SET_DUMPABLE
+gate_r, gate_w = os.pipe()                              # not inheritable
+pid = os.fork()
+if pid == 0:
+    os.close(gate_w); os.read(gate_r, 1)                # until we are the foreground group
+    for s in (signal.SIGINT, signal.SIGQUIT, signal.SIGPIPE): signal.signal(s, signal.SIG_DFL)
+    try: os.execvp(sys.argv[1], sys.argv[1:])
+    except OSError as e: os.write(2, f"{sys.argv[1]}: {e.strerror}\n".encode()); os._exit(127)
+os.setpgid(pid, pid)
+os.tcsetpgrp(0, pid)                                    # if we are in the background, SIGTTOU stops us until fg
+os.close(gate_w)
+while True:
+    st = os.waitpid(pid, os.WUNTRACED)[1]
+    if not os.WIFSTOPPED(st): break
+    os.kill(0, signal.SIGTSTP)                          # Ctrl+Z: stop with everything outside, so the shell sees it
+    try: os.tcsetpgrp(0, pid)                           # continued by fg (by bg: stops again, as above)
+    except OSError: pass
+    try: os.killpg(pid, signal.SIGCONT)
+    except ProcessLookupError: pass
+rc = os.waitstatus_to_exitcode(st)
+os._exit(rc if rc >= 0 else 128 - rc)' "$@")
+  set -- "${job[@]}"
+else
+  args+=(--new-session)
+fi
+
+# Environment allowlist (no SSH_AUTH_SOCK, DBUS_*, WAYLAND_DISPLAY, tokens, keys).
+setenv() { [ -n "${2:-}" ] && args+=(--setenv "$1" "$2"); return 0; }
+setenv HOME "$HOME"; setenv USER "${USER:-}"; setenv LOGNAME "${LOGNAME:-}"
+setenv PATH "/usr/local/bin:/usr/bin"; setenv TERM "${TERM:-xterm-256color}"
+setenv COLORTERM "${COLORTERM:-}"; setenv LANG "${LANG:-C.UTF-8}"; setenv TZ "${TZ:-}"
+setenv TMPDIR /tmp; setenv OBL_SANDBOX 1
+# Tools that cache under XDG dirs get a private, discarded cache (production:
+# a per-project writable cache dir).
+setenv XDG_CACHE_HOME /tmp/xdg-cache
+setenv OBL_MODEL_BASE_URL "http://127.0.0.1:$port/v1"
+setenv NO_PROXY "*"
+# Patch 0004: skip config dirs/files found in the project tree (plugins, commands,
+# agents, MCP/formatter commands) but keep AGENTS.md instructions and the personal
+# overlay in the global config dir.
+setenv OBL_DISABLE_PROJECT_CONFIG_DIRS 1
+[ -n "$shim" ] && { args+=(--ro-bind "$shim" /run/obl/shim); setenv PATH "/run/obl/shim:/usr/local/bin:/usr/bin"; }
+
+args+=(--chdir "$project")
+
+# bwrap itself is started with an EMPTY environment: its in-namespace init (PID 1)
+# keeps the environment it was started with, and /proc/1/environ is readable from
+# inside. --clearenv only affects the command bwrap executes.
+bwrap_env=(env -i)
+BWRAP=$(command -v bwrap)
+
+# The watcher runs OUTSIDE the sandbox for the whole session. Fail closed: obl does
+# not start without it, and the sandbox is killed as soon as the watcher exits for
+# any reason or its heartbeat goes stale (e.g. it was stopped).
+wpid="" bpid="" reason="" sig="" sfd="" rc=0 finished=0 made=()
+# TERM first (it puts back any mode it changed), then CONT in case it was stopped, like
+# systemd's stop sequence; KILL after 2 s. What KILL interrupts is in the mode journal.
+stop_watcher() {
+  if [ -n "$wpid" ]; then
+    kill -TERM "$wpid" 2>/dev/null || true; kill -CONT "$wpid" 2>/dev/null || true
+    for _ in {1..40}; do kill -0 "$wpid" 2>/dev/null || break; sleep 0.05; done
+    kill -KILL "$wpid" 2>/dev/null || true; wait "$wpid" 2>/dev/null || true; wpid=""
+  fi
+  return 0
+}
+# wait, not cut short by a trapped signal
+reap() { local r=0; wait "$1" 2>/dev/null || r=$?; while kill -0 "$1" 2>/dev/null; do r=0; wait "$1" 2>/dev/null || r=$?; done; return "$r"; }
+
+# Runs once, on every way out (also TERM, HUP, INT): end the sandbox, final sweep, placeholders.
+finish() {
+  [ "$finished" = 0 ] || return 0
+  finished=1; set +e
+  trap : TERM HUP INT; trap '' PIPE           # see it through; children still get the default TERM
+  if [ -n "$bpid" ]; then
+    kill -KILL "$bpid" 2>/dev/null            # normally gone already; --die-with-parent then kills the whole PID namespace
+    reap "$bpid"; rc=$?
+    # the terminal's foreground group was the command's: take it back, for us and whoever called us
+    if [ "${#job[@]}" -gt 0 ]; then
+      python3 -I -c 'import os, signal; signal.signal(signal.SIGTTOU, signal.SIG_IGN); os.tcsetpgrp(0, os.getpgrp())' 2>/dev/null
+    fi
+  fi
+  if [ -n "$reason" ]; then rc=5; fi
+  if [ -n "$info_file" ]; then exec 3>&-; fi
+  if [ "$watching" = 1 ]; then
+    # With the sandbox gone, the watcher does the final sweep (it knows since when) and exits
+    # 10, or 6 if something is left. If it can't, a second process does it.
+    local sweep_rc=1 wrc=0 n m
+    if [ -z "$reason" ]; then
+      for _ in {1..40}; do [ -s "$ended" ] && break; kill -0 "$wpid" 2>/dev/null || break; sleep 0.05; done
+      if [ -s "$ended" ]; then
+        reap "$wpid"; wrc=$?; wpid=""
+        case $wrc in 10) sweep_rc=0 ;; 6) sweep_rc=6 ;; esac
+      fi
+    fi
+    stop_watcher
+    if [ "$sweep_rc" = 1 ]; then
+      sweep_rc=0
+      python3 "$HERE/control-watcher.py" --sweep-only --root "$project" --quarantine "$quarantine" "${forbid[@]}" "${wextra[@]}" \
+        --ignore "$quarantine/.ignore" --ignore-ino "$quarantine/.ignore-ino" --log "$quarantine/.log" || sweep_rc=$?
+    fi
+    if [ "$sweep_rc" != 0 ]; then
+      echo "obl: ERROR: the final control-entry sweep failed (rc $sweep_rc); see the paths listed above. Do not run git or other tools in this project until they are removed." >&2
+      rc=6
+    fi
+    n=$(find "$quarantine" -mindepth 1 -maxdepth 1 -name "q-$sid-*" | wc -l)
+    if [ "${n:-0}" -gt 0 ]; then echo "obl: NOTICE: $n control entr$([ "$n" = 1 ] && echo y || echo ies) created during this session $([ "$n" = 1 ] && echo was || echo were) moved to $quarantine (see .log there; nothing was deleted)" >&2; fi
+    # entries that could not be moved out were renamed in place (sandbox is gone; find is safe now)
+    m=$(find "$project" -name '*.obl-quarantined-*' -prune -print 2>/dev/null | wc -l)
+    if [ "${m:-0}" -gt 0 ]; then echo "obl: NOTICE: $m control entr$([ "$m" = 1 ] && echo y || echo ies) could not be moved out and $([ "$m" = 1 ] && echo was || echo were) renamed in place (*.obl-quarantined-*, see .log)" >&2; fi
+  fi
+  stop_watcher
+  [ -z "$cover_src" ] || rmdir "$cover_src" 2>/dev/null
+  # Placeholders the watcher didn't remove already, only if still empty (a host process may have used one).
+  for d in "${made[@]}"; do rmdir "$d" 2>/dev/null; done
+  if [ "$watch" = 1 ]; then rm -f "$status" "$ended" "$quarantine/.placeholders-$sid"; fi
+  return 0
+}
+on_exit() {
+  local r=$?
+  finish
+  if [ -n "$sig" ]; then trap - "$sig" EXIT; kill "-$sig" $$; fi      # die of the signal, as before
+  exit "$r"
+}
+watching=0
+stale=10          # seconds without a heartbeat before the watcher counts as stuck
+# Session id: quarantine entries are named q-<sid>-<pid>-<n>, so the NOTICE can count what
+# was really moved this session (the log is not trusted for counting).
+sid="$(date +%s)-$$"
+status=$quarantine/.sandbox-$sid ended=$quarantine/.ended-$sid
+wextra=(--session "$sid" --sandbox-status "$status" --ended-file "$ended")
+trap on_exit EXIT; trap 'sig=TERM; exit 143' TERM; trap 'sig=HUP; exit 129' HUP; trap 'sig=INT; exit 130' INT
+for d in "${placeholder_dirs[@]}"; do   # there already: another session, started at the same moment
+  if mkdir -m 0555 "$d" 2>/dev/null; then made+=("$d"); elif [ ! -d "$d" ] || [ -L "$d" ]; then
+    echo "obl-sandbox-run: cannot create the placeholder $d; refusing to run" >&2; exit 4; fi
+done
+if [ "$watch" = 1 ]; then
+  printf '%s\0' "${ignore[@]}" > "$quarantine/.ignore"
+  printf '%s\0' "${made[@]}" > "$quarantine/.placeholders-$sid"
+  : > "$quarantine/.links"; [ "${#links[@]}" = 0 ] || printf '%s\0' "${links[@]}" > "$quarantine/.links"
+  : > "$quarantine/.ready"; rm -f "$quarantine/.heartbeat"
+  python3 "$HERE/control-watcher.py" --root "$project" --quarantine "$quarantine" "${forbid[@]}" "${wextra[@]}" \
+    --ignore "$quarantine/.ignore" --links "$quarantine/.links" --ignore-ino "$quarantine/.ignore-ino" --log "$quarantine/.log" --heartbeat "$quarantine/.heartbeat" \
+    --launcher-pid $$ --placeholders "$quarantine/.placeholders-$sid" --lifetime 86400 > "$quarantine/.ready" &
+  wpid=$!
+  echo "$wpid" > "$quarantine/.pid"
+  for _ in $(seq 1 100); do grep -q "watcher ready" "$quarantine/.ready" && break; sleep 0.1; done
+  grep -q "watcher ready" "$quarantine/.ready" || { echo "obl-sandbox-run: control watcher failed to start; refusing to run" >&2; exit 4; }
+  # bwrap writes its child's pid here before the sandbox may run anything. The lock is held by
+  # this shell and bwrap only (the sandbox doesn't get the fd): once it's free, none can start.
+  exec {sfd}> "$status"; flock -n "$sfd"
+  args=(--json-status-fd "$sfd" "${args[@]}")
+  watching=1
+fi
+# --info-file: bwrap writes {"child-pid": N}; the broker uses it to accept only
+# processes in this sandbox's PID namespace.
+if [ -n "$info_file" ]; then exec 3>"$info_file"; args=(--info-fd 3 "${args[@]}"); fi
+
+# bwrap runs in the background (stdin kept: 0<&0) so the launcher can supervise it.
+if [ -n "$bridge" ]; then
+  "${bwrap_env[@]}" "$BWRAP" "${args[@]}" -- /bin/bash -c '
+    socat TCP-LISTEN:"$0",bind=127.0.0.1,reuseaddr,fork UNIX-CONNECT:/run/obl/model.sock 2>/dev/null &
+    i=0; while [ $i -lt 50 ] && ! (echo > /dev/tcp/127.0.0.1/"$0") 2>/dev/null; do i=$((i+1)); sleep 0.05; done
+    exec "$@"' "$port" "$@" 0<&0 &
+else
+  "${bwrap_env[@]}" "$BWRAP" "${args[@]}" -- "$@" 0<&0 &
+fi
+bpid=$!
+if [ -n "$sfd" ]; then exec {sfd}>&-; fi
+# The watcher follows this shell. This shell follows its parent: if that dies, the sandbox ends
+# too, after $grace seconds so a launcher's own clean shutdown (its guardian) goes first.
+ppid_now() { local l; read -r l < "/proc/$$/stat"; l=${l##*) }; l=${l#* }; echo "${l%% *}"; }
+gone=0 grace=8
+while kill -0 "$bpid" 2>/dev/null; do
+  if [ "$(ppid_now)" != "$PPID" ]; then
+    gone=$((gone + 1))
+    if [ "$gone" -gt $((2 * grace)) ]; then reason="the launcher is gone"; fi
+  fi
+  if [ "$watch" = 1 ] && [ ! -s "$ended" ]; then        # once the sandbox ended, the watcher is in its final sweep
+    if ! kill -0 "$wpid" 2>/dev/null; then
+      if [ ! -s "$ended" ]; then reason="control watcher exited"; fi
+    else
+      beat=$(stat -c %Y "$quarantine/.heartbeat" 2>/dev/null || echo 0)
+      age=$(( $(date +%s) - beat ))
+      if [ "$age" -gt "$stale" ]; then reason="control watcher heartbeat stale (${age}s)"; fi
+    fi
+  fi
+  if [ -n "$reason" ]; then
+    echo "obl: $reason; ending the sandbox now (fail closed)" >&2
+    kill -KILL "$bpid" 2>/dev/null || true    # --die-with-parent then kills the whole PID namespace
+    break
+  fi
+  sleep 0.5
+done
+finish
+exit "$rc"

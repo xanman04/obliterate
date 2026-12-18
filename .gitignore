@@ -1,0 +1,26 @@
+# secrets
+.env
+.env.*
+*.key
+*.pem
+
+# local work, builds and downloads
+.dev/
+dist/
+/home/
+/upstream/
+/.upstream-fetch.*
+__pycache__/
+*.pyc
+node_modules/
+
+# fetched by scripts/fetch-parsers.sh (the sums and licence notes are kept)
+/assets/parsers/*
+!/assets/parsers/SHA256SUMS
+!/assets/parsers/LICENSES.md
+
+# sandbox test output and old backups
+/prototypes/sandbox/work*/
+/prototypes/sandbox/codex-home/
+*.before-*
+*.bak

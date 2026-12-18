@@ -1,0 +1,68 @@
+# Provider profile: abliteration.ai (OpenAI-compatible Chat Completions).
+# Turned into an OpenCode config by scripts/gen-config. Prices are USD per 1M tokens.
+# Everything specific to this API lives here; the role definitions (prompts, permissions,
+# step limits) are shared across profiles in config/roles.json.
+
+[provider]
+# Same id as the bundled models.dev entry (and in upstream's prompt-cache-key list).
+# The catalog's price for Large v2 is stale ($5 / $0.50), so the models below override it.
+id = "abliteration-ai"
+name = "abliteration.ai"
+package = "@ai-sdk/openai-compatible"
+base_url = "https://api.abliteration.ai/v1"
+env = ["ABLIT_KEY"]
+# Cache-hint header the provider documents. obl-lean sends it unless the cache_header saver is off.
+cache_header = "x-abliteration-session-id"
+# Caching is in 128-token blocks; a "write" costs the normal input price.
+cache_block_tokens = 128
+project_keys = true
+server_side_spend_limit = true
+
+[models."abliterated-model-large-v2"]
+name = "Abliterated Large v2"
+label = "Large v2"   # shown in the interface, which never names the provider
+context = 1000000
+output = 64000
+efforts = ["low", "high", "max"]
+[models."abliterated-model-large-v2".cost]
+input = 3.00
+cache_read = 0.30
+cache_write = 3.00
+output = 5.00
+
+[models."abliterated-model-large-flash-v2"]
+name = "Abliterated Large Flash v2"
+label = "Flash v2"
+context = 1048576
+output = 64000
+efforts = ["none", "low", "high", "max"]
+[models."abliterated-model-large-flash-v2".cost]
+input = 1.00
+cache_read = 0.10
+cache_write = 1.00
+output = 2.00
+
+# role -> model + reasoning effort
+[roles.main]
+model = "abliterated-model-large-v2"
+effort = "low"
+[roles.scout]
+model = "abliterated-model-large-flash-v2"
+effort = "none"
+[roles.worker]
+model = "abliterated-model-large-flash-v2"
+effort = "low"
+[roles.verify]
+model = "abliterated-model-large-v2"
+effort = "low"
+[roles.escalate]
+model = "abliterated-model-large-v2"
+effort = "high"
+[roles.utility]
+model = "abliterated-model-large-flash-v2"
+effort = "none"
+
+# Spend limits for obl-meter (USD). Overridable in the plugin options.
+[limits]
+session = 0.50
+day = 1.00

@@ -1,0 +1,871 @@
+diff --git a/packages/tui/src/app.tsx b/packages/tui/src/app.tsx
+index 9706bd09..cf232454 100644
+--- a/packages/tui/src/app.tsx
++++ b/packages/tui/src/app.tsx
+@@ -641,7 +641,7 @@ function App() {
+   const pasteSummaryEnabled = () => config.data.prompt?.paste !== "full"
+   const tabsVertical = () =>
+     config.data.tabs.layout === "vertical" && sessionTabsFitVertically(dimensions().width, tabsResize.size())
+-  const tabsAvailable = () => sessionTabs.enabled() && sessionTabs.tabs().length > 0 && route.data.type !== "plugin"
++  const tabsAvailable = () => sessionTabs.enabled() && sessionTabs.tabs().length > 1 && route.data.type !== "plugin"
+   const fullscreenPanel = () =>
+     route.data.type === "session" &&
+     panels.current()?.sessionID === route.data.sessionID &&
+diff --git a/packages/tui/src/component/dialog-model.tsx b/packages/tui/src/component/dialog-model.tsx
+index d0162e0a..6f80ad9c 100644
+--- a/packages/tui/src/component/dialog-model.tsx
++++ b/packages/tui/src/component/dialog-model.tsx
+@@ -110,6 +110,8 @@ function DialogConnectedModels(props: {
+     sortModelOptions(
+       models()
+         .filter((model) => model.status !== "deprecated")
++        // obl: upstream's own hosted/free catalogue is never offered.
++        .filter((model) => model.providerID !== "opencode" && model.providerID !== "opencode-go")
+         .filter(
+           (model) =>
+             !props.integrationID ||
+diff --git a/packages/tui/src/component/header.tsx b/packages/tui/src/component/header.tsx
+new file mode 100644
+index 00000000..a190e645
+--- /dev/null
++++ b/packages/tui/src/component/header.tsx
+@@ -0,0 +1,79 @@
++import { For, Show, createMemo } from "solid-js"
++import { useTheme } from "../context/theme"
++import { useLocal } from "../context/local"
++import { usePathFormatter } from "../context/path-format"
++import { useTuiPaths } from "../context/runtime"
++import { brand } from "../brand"
++
++// obl: the header shown at the top of the start screen and as the first item of a conversation. One small skull
++// (half-block pixels) with name, version, model and folder.
++const SKULL = [".#######.", "#########", "#..###..#", "#..###..#", "####.####", ".#######.", ".#.#.#.#.", "........."]
++
++function halfBlocks(bitmap: string[]) {
++  const rows: string[] = []
++  for (let y = 0; y < bitmap.length; y += 2) {
++    let line = ""
++    for (let x = 0; x < bitmap[y].length; x++) {
++      const top = bitmap[y][x] === "#"
++      const bottom = (bitmap[y + 1]?.[x] ?? ".") === "#"
++      line += top && bottom ? "█" : top ? "▀" : bottom ? "▄" : " "
++    }
++    rows.push(line)
++  }
++  return rows
++}
++
++export function logoRows() {
++  return halfBlocks(SKULL)
++}
++
++export function Header() {
++  const theme = useTheme()
++  const local = useLocal()
++  const paths = usePathFormatter()
++  const home = useTuiPaths().home
++  const folder = () => {
++    const dir = paths.path()
++    return home && dir.startsWith(home) ? "~" + dir.slice(home.length) : dir
++  }
++  const rows = createMemo(() => logoRows())
++  const model = createMemo(() => local.model.parsed())
++  const variant = createMemo(() => local.model.variant.current())
++  const sandboxed = process.env.OBL_SANDBOX === "1"
++  return (
++    <box flexDirection="row" flexShrink={0} gap={2} paddingTop={1} paddingBottom={0}>
++      <Show when={rows().length}>
++        <box flexShrink={0}>
++          <For each={rows()}>
++            {(row) => (
++              <text fg={theme.text.base} selectable={false} wrapMode="none">
++                {row}
++              </text>
++            )}
++          </For>
++        </box>
++      </Show>
++      <box flexShrink={1} minWidth={0}>
++        <text wrapMode="none">
++          <span style={{ fg: theme.text.base, bold: true }}>{brand.name}</span>
++          <span style={{ fg: theme.text.muted }}> v{brand.version}</span>
++        </text>
++        <text fg={theme.text.muted} wrapMode="none" truncate>
++          {model().model}
++          <Show when={variant()}>{` · ${variant()} effort`}</Show>
++          <Show when={sandboxed} fallback={<span> · </span>}>
++            {" · sandboxed"}
++          </Show>
++          <Show when={!sandboxed}>
++            <span style={{ fg: "#111111", bg: theme.text.base, bold: true }}>
++              {" NOT SANDBOXED "}
++            </span>
++          </Show>
++        </text>
++        <text fg={theme.text.muted} wrapMode="none" truncate>
++          {folder()}
++        </text>
++      </box>
++    </box>
++  )
++}
+diff --git a/packages/tui/src/component/prompt/index.tsx b/packages/tui/src/component/prompt/index.tsx
+index 47e83e28..37291cbf 100644
+--- a/packages/tui/src/component/prompt/index.tsx
++++ b/packages/tui/src/component/prompt/index.tsx
+@@ -19,6 +19,7 @@ import { EmptyBorder, SplitBorder } from "../../ui/border"
+ import { useTuiPaths, useTuiTerminalEnvironment } from "../../context/runtime"
+ import { useClipboard } from "../../context/clipboard"
+ import { Spinner } from "../spinner"
++import { WorkingLine } from "../working-line"
+ import { useClient } from "../../context/client"
+ import { useRoute } from "../../context/route"
+ import { usePromptRef } from "../../context/prompt"
+@@ -1855,24 +1856,12 @@ export function Prompt(props: PromptProps) {
+   return (
+     <>
+       <box ref={(r: BoxRenderable) => (anchor = r)} visible={props.visible !== false} width="100%">
+-        <box
+-          width="100%"
+-          border={["left"]}
+-          borderColor={borderHighlight()}
+-          customBorderChars={{
+-            ...SplitBorder.customBorderChars,
+-            bottomLeft: "╹",
+-          }}
+-        >
+-          <box
+-            paddingLeft={dimensions().width < 44 ? 1 : 2}
+-            paddingRight={dimensions().width < 44 ? 1 : 2}
+-            paddingTop={1}
+-            flexShrink={0}
+-            backgroundColor={promptBg()}
+-            flexGrow={1}
+-            width="100%"
+-          >
++        <WorkingLine running={status() === "running"} />
++        <box width="100%">
++          <text fg={theme.border.base} wrapMode="none" selectable={false}>
++            {"─".repeat(dimensions().width)}
++          </text>
++          <box flexShrink={0} flexGrow={1} width="100%">
+             <Show when={richMedia() && config.prompt?.image_preview !== false && draftMedia().length > 0}>
+               <box
+                 width="100%"
+@@ -1958,8 +1947,13 @@ export function Prompt(props: PromptProps) {
+                 </Show>
+               </box>
+             </Show>
++            <box flexDirection="row" width="100%" flexShrink={0}>
++            <text fg={theme.text.base} flexShrink={0} selectable={false}>
++              {"❯ "}
++            </text>
+             <textarea
+-              width="100%"
++              flexGrow={1}
++              minWidth={0}
+               placeholder={placeholderText()}
+               placeholderColor={theme.text.muted}
+               textColor={muted() ? theme.text.muted : theme.text.base}
+@@ -2051,7 +2045,8 @@ export function Prompt(props: PromptProps) {
+               cursorColor={disabled() ? theme.background.raised.base : theme.text.base}
+               syntaxStyle={syntax()}
+             />
+-            <box flexDirection="row" flexShrink={0} paddingTop={1} gap={1} justifyContent="space-between">
++            </box>
++            <box flexDirection="row" flexShrink={0} gap={1} justifyContent="space-between" height={0} overflow="hidden">
+               <PromptMetadataRow
+                 mode={store.mode}
+                 agent={agentLabel()}
+@@ -2069,32 +2064,9 @@ export function Prompt(props: PromptProps) {
+             </box>
+           </box>
+         </box>
+-        <box
+-          height={1}
+-          border={["left"]}
+-          borderColor={borderHighlight()}
+-          customBorderChars={{
+-            ...EmptyBorder,
+-            vertical: promptBg().a !== 0 ? "╹" : " ",
+-          }}
+-        >
+-          <box
+-            height={1}
+-            border={["bottom"]}
+-            borderColor={promptBg()}
+-            customBorderChars={
+-              promptBg().a !== 0
+-                ? {
+-                    ...EmptyBorder,
+-                    horizontal: "▀",
+-                  }
+-                : {
+-                    ...EmptyBorder,
+-                    horizontal: " ",
+-                  }
+-            }
+-          />
+-        </box>
++        <text fg={theme.border.base} wrapMode="none" selectable={false}>
++          {"─".repeat(dimensions().width)}
++        </text>
+         <box width="100%" flexDirection="row" justifyContent="space-between" gap={2}>
+           <Slot path="prompt.footer" input={footerInput()}>
+             <Slot path="prompt.footer.status" input={footerInput()}>
+@@ -2143,23 +2115,11 @@ export function Prompt(props: PromptProps) {
+                     </box>
+                   </Match>
+                   <Match when={true}>
+-                    <Show when={locationLabelDisplay()} fallback={<text />}>
+-                      {(location) => (
+-                        <text
+-                          id="prompt.footer.location"
+-                          fg={locationActions.hovered() ? theme.text.base : theme.text.muted}
+-                          wrapMode="none"
+-                          truncate
+-                          flexGrow={1}
+-                          flexShrink={1}
+-                          onMouseOver={locationActions.onMouseOver}
+-                          onMouseOut={locationActions.onMouseOut}
+-                          onMouseUp={locationActions.onMouseUp}
+-                        >
+-                          {location()}
+-                        </text>
+-                      )}
+-                    </Show>
++                    <text fg={theme.text.muted} wrapMode="none" truncate>
++                      {store.mode === "shell" ? "! shell mode · esc to leave" : "ctrl+p for commands"}
++                      <Show when={agentLabel() && agentLabel() !== "Build"}>{` · ${agentLabel()}`}</Show>
++                      <Show when={local.permission.mode === "autoaccept"}>{" · auto-accept"}</Show>
++                    </text>
+                   </Match>
+                 </Switch>
+               </box>
+diff --git a/packages/tui/src/component/working-line.tsx b/packages/tui/src/component/working-line.tsx
+new file mode 100644
+index 00000000..83ee9451
+--- /dev/null
++++ b/packages/tui/src/component/working-line.tsx
+@@ -0,0 +1,32 @@
++import { createSignal, onCleanup, Show } from "solid-js"
++import { useTheme } from "../context/theme"
++
++// obl: "* Working… (6s · esc to stop)" above the input while a turn runs.
++export function WorkingLine(props: { running: boolean }) {
++  const theme = useTheme()
++  const [seconds, setSeconds] = createSignal(0)
++  let timer: ReturnType<typeof setInterval> | undefined
++  let started = 0
++  const sync = () => {
++    if (props.running && !timer) {
++      started = Date.now()
++      setSeconds(0)
++      timer = setInterval(() => setSeconds(Math.floor((Date.now() - started) / 1000)), 1000)
++    } else if (!props.running && timer) {
++      clearInterval(timer)
++      timer = undefined
++    }
++  }
++  onCleanup(() => timer && clearInterval(timer))
++  return (
++    <Show when={(sync(), props.running)}>
++      <box flexShrink={0} paddingBottom={1}>
++        <text wrapMode="none">
++          <span style={{ fg: theme.text.base, bold: true }}>* </span>
++          <span style={{ fg: theme.text.base }}>Working… </span>
++          <span style={{ fg: theme.text.muted }}>({seconds()}s · esc to stop)</span>
++        </text>
++      </box>
++    </Show>
++  )
++}
+diff --git a/packages/tui/src/config/index.tsx b/packages/tui/src/config/index.tsx
+index 8d7c4744..b19281e0 100644
+--- a/packages/tui/src/config/index.tsx
++++ b/packages/tui/src/config/index.tsx
+@@ -321,6 +321,8 @@ export function resolve(
+     keybinds: createBindingLookup(TuiKeybind.toBindingConfig(TuiKeybind.parse(keybinds)), {
+       bindingDefaults: TuiKeybind.bindingDefaults(),
+     }),
++    // obl: the shortcut hints live in the line under the input, not in the plugin footer.
++    prompt: { ...input.prompt, hints: input.prompt?.hints ?? false },
+     leader: { timeout: input.leader?.timeout ?? 2000 },
+     mouse: input.mouse ?? true,
+     cursor: {
+@@ -332,6 +334,9 @@ export function resolve(
+       new_location: input.session?.new_location ?? "launch",
+       permissions: input.session?.permissions ?? "prompt",
+       tps: input.session?.tps ?? true,
++      // obl: no sidebar by default (it stays reachable through its toggle).
++      sidebar: input.session?.sidebar ?? "hide",
++      grouping: input.session?.grouping ?? "none",
+     },
+     tabs: {
+       ...input.tabs,
+diff --git a/packages/tui/src/feature-plugins/prompt/footer.tsx b/packages/tui/src/feature-plugins/prompt/footer.tsx
+index fb7d13f5..32b04155 100644
+--- a/packages/tui/src/feature-plugins/prompt/footer.tsx
++++ b/packages/tui/src/feature-plugins/prompt/footer.tsx
+@@ -43,7 +43,6 @@ export function PromptFooter(props: {
+     const cost = props.context.data.session.cost(props.sessionID)
+     return [
+       usage ? formatContextUsage(usage.tokens, usage.percent) : undefined,
+-      cost > 0 ? money.format(cost) : undefined,
+     ].filter((item): item is string => Boolean(item))
+   })
+   const live = createMemo(() => [scripts(), subagents(), shells()].filter((item): item is string => Boolean(item)))
+diff --git a/packages/tui/src/routes/home.tsx b/packages/tui/src/routes/home.tsx
+index 74389ff3..b34c9f2e 100644
+--- a/packages/tui/src/routes/home.tsx
++++ b/packages/tui/src/routes/home.tsx
+@@ -1,6 +1,6 @@
+ import { Prompt, type PromptRef } from "../component/prompt"
+ import { createEffect, createMemo, createSignal, onMount, Show, untrack } from "solid-js"
+-import { Logo } from "../component/logo"
++import { Header } from "../component/header"
+ import { useArgs } from "../context/args"
+ import { useRouteData } from "../context/route"
+ import { usePromptRef } from "../context/prompt"
+@@ -23,6 +23,7 @@ const placeholder = {
+ 
+ export function Home() {
+   const route = useRouteData("home")
++  const theme = useTheme()
+   const promptRef = usePromptRef()
+   const [ref, setRef] = createSignal<PromptRef | undefined>()
+   const [startup, setStartup] = createSignal<string>()
+@@ -83,25 +84,15 @@ export function Home() {
+ 
+   return (
+     <>
+-      <box
+-        flexGrow={1}
+-        alignItems="center"
+-        paddingLeft={dimensions().width < 44 ? 1 : 2}
+-        paddingRight={dimensions().width < 44 ? 1 : 2}
+-      >
+-        <box flexGrow={1} minHeight={0} />
+-        <box height={3} minHeight={0} flexShrink={1} />
+-        <box
+-          flexShrink={0}
+-          onSizeChange={function () {
+-            setLogoWidth(this.width)
+-          }}
+-        >
+-          <Logo />
++      <box flexGrow={1} paddingLeft={1} paddingRight={1}>
++        <Header />
++        <box flexShrink={0} paddingBottom={1}>
++          <text fg={theme.text.muted} wrapMode="none" truncate>
++            /help for commands · ctrl+p for the command palette
++          </text>
+         </box>
+-        <box height={1} flexShrink={0} />
+         <UpdateNotification width={logoWidth()} />
+-        <box width="100%" maxWidth={75} zIndex={1000} paddingTop={1} flexShrink={0} position="relative">
++        <box width="100%" zIndex={1000} flexShrink={0} position="relative">
+           <Prompt ref={bind} placeholders={placeholder} disabled={forms().length > 0} />
+         </box>
+         <box flexGrow={1} minHeight={0} />
+diff --git a/packages/tui/src/routes/session/grouping/session.ts b/packages/tui/src/routes/session/grouping/session.ts
+index d3d9b187..feedece5 100644
+--- a/packages/tui/src/routes/session/grouping/session.ts
++++ b/packages/tui/src/routes/session/grouping/session.ts
+@@ -29,7 +29,8 @@ export type SessionGroup = {
+ 
+ /** Experimental transcript detail; undefined selects the default production rules. */
+ export type Verbosity = "low" | "medium" | "high"
+-export const defaultVerbosity: Verbosity = "low"
++// obl: tool calls are listed one by one (the exploration/activity groups of "low" collapse them).
++export const defaultVerbosity: Verbosity = "medium"
+ 
+ export type SessionRow = SessionEntry | SessionGroup
+ 
+diff --git a/packages/tui/src/routes/session/index.tsx b/packages/tui/src/routes/session/index.tsx
+index 9816b8c1..f1db58c2 100644
+--- a/packages/tui/src/routes/session/index.tsx
++++ b/packages/tui/src/routes/session/index.tsx
+@@ -104,6 +104,7 @@ import { Keymap, type KeymapCommand } from "../../context/keymap"
+ import { usePathFormatter } from "../../context/path-format"
+ import { useLocation } from "../../context/location"
+ import { Slot } from "../../plugin/render"
++import { Header } from "../../component/header"
+ import { usePlugin } from "../../plugin/context"
+ import {
+   cacheReuseDrop,
+@@ -1781,6 +1782,9 @@ export function Session(props: {
+                   updateAwayFromBottom()
+                 }}
+               >
++                <Show when={hidden() === 0}>
++                  <Header />
++                </Show>
+                 <For each={visibleRows()}>
+                   {(row, index) => (
+                     <SessionRowView
+@@ -2210,8 +2214,11 @@ function SessionMessageView(props: { message: SessionMessageInfo }) {
+ function ExecutionError(props: { error: NonNullable<Extract<SessionMessageInfo, { type: "idle" }>["error"]> }) {
+   const theme = useTheme()
+   return (
+-    <box paddingLeft={3}>
+-      <text fg={theme.text.feedback.error.base}>Error: {errorMessage(props.error)}</text>
++    <box paddingLeft={0} marginTop={1}>
++      <text fg="#111111" bg={theme.text.base} wrapMode="word">
++        {" ✗ Error: "}
++        {errorMessage(props.error)}{" "}
++      </text>
+     </box>
+   )
+ }
+@@ -2284,8 +2291,11 @@ function AssistantFooter(props: { message: SessionMessageAssistant }) {
+       <Show when={props.message.error && !interrupted() && !props.message.retry}>
+         <Switch
+           fallback={
+-            <box paddingLeft={3}>
+-              <text fg={theme.text.feedback.error.base}>Error: {errorMessage(props.message.error)}</text>
++            <box paddingLeft={0} marginTop={1}>
++              <text fg="#111111" bg={theme.text.base} wrapMode="word">
++                {" ✗ Error: "}
++                {errorMessage(props.message.error)}{" "}
++              </text>
+             </box>
+           }
+         >
+@@ -2296,8 +2306,11 @@ function AssistantFooter(props: { message: SessionMessageAssistant }) {
+         </Switch>
+       </Show>
+       <AssistantRetry retry={props.message.retry} />
+-      <box paddingLeft={3} marginTop={props.message.retry || (props.message.error && !interrupted()) ? 1 : 0}>
+-        <text>
++      <box paddingLeft={2} marginTop={props.message.retry || (props.message.error && !interrupted()) ? 1 : 0}>
++        <Show when={interrupted()}>
++          <text fg={theme.text.muted}>interrupted</text>
++        </Show>
++        <text visible={false}>
+           <span style={{ fg: props.message.error ? theme.text.muted : local.agent.color(props.message.agent) }}>
+             {Locale.titlecase(props.message.agent)}
+           </span>
+@@ -2647,12 +2660,7 @@ function UserMessage(props: { message: SessionMessageUser }) {
+ 
+   return (
+     <Show when={props.message.text.trim() || files().length || skills().length}>
+-      <box
+-        border={["left"]}
+-        borderColor={delivery() ? theme.border.base : color()}
+-        customBorderChars={SplitBorder.customBorderChars}
+-        backgroundColor={theme.background.raised.base}
+-      >
++      <box backgroundColor={theme.background.raised.base} marginTop={1}>
+         <Show when={richMedia()} fallback={<SessionImages images={images()} paddingLeft={2} />}>
+           <SessionMedia match={inPart(props.message.id, "file")} paddingLeft={2} />
+         </Show>
+@@ -2687,13 +2695,16 @@ function UserMessage(props: { message: SessionMessageUser }) {
+             const messageID = props.message.id
+             dialog.replace(() => <DialogMessage messageID={messageID} sessionID={ctx.sessionID} />)
+           }}
+-          paddingTop={1}
+-          paddingBottom={1}
+-          paddingLeft={2}
+-          paddingRight={2}
+-          backgroundColor={hover() ? theme.decrease(theme.background.raised.base) : theme.background.raised.base}
++          paddingLeft={0}
++          paddingRight={1}
++          flexDirection="row"
++          backgroundColor={hover() ? theme.background.raised.high : theme.background.raised.base}
+           flexShrink={0}
+         >
++          <text fg={delivery() ? theme.text.faint : theme.text.muted} flexShrink={0}>
++            {"❯ "}
++          </text>
++          <box flexGrow={1} minWidth={0}>
+           <FindText
+             part={{ messageID: props.message.id, partID: "message", text: props.message.text }}
+             fg={theme.text.base}
+@@ -2746,6 +2757,7 @@ function UserMessage(props: { message: SessionMessageUser }) {
+               </For>
+             </box>
+           </Show>
++          </box>
+         </box>
+       </box>
+     </Show>
+@@ -3067,7 +3079,7 @@ function GenericTool(props: ToolProps) {
+ 
+ export function genericToolSummary(tool: string, input: Record<string, unknown>) {
+   const args = primitiveInputSummary(input).replace(/\s+/g, " ")
+-  return `${tool}${args ? ` ${args}` : ""}`
++  return `${tool}(${args})`
+ }
+ 
+ function useToolPermission(part: () => SessionMessageAssistantTool | undefined) {
+@@ -3174,30 +3186,36 @@ type BlockToolProps = {
+   spinner?: boolean
+   error?: string
+   errorColor?: RGBA
++  name?: string
++  arg?: string
++  summary?: string
+ }
+ 
+ function BlockTool(props: BlockToolProps) {
+   const theme = useTheme()
+-  const background = () => theme.background.raised.base
+-  const ctx = use()
+   const renderer = useRenderer()
+   const [hover, setHover] = createSignal(false)
+   const error = createMemo(() =>
+     stripAnsi(props.error ?? (props.part?.state.status === "error" ? props.part.state.error.message : "")),
+   )
+   const permission = useToolPermission(() => props.part)
++  // "← Edit", "# Wrote" -> "Edit", "Write"
++  const name = createMemo(() => {
++    const label = (props.name ?? props.path?.label ?? props.title ?? "").replace(/^[^A-Za-z]+/, "")
++    return label === "Wrote" ? "Write" : label
++  })
++  const argument = createMemo(() => props.arg ?? props.path?.value)
++  const header = () => (
++    <>
++      <span style={{ fg: theme.text.base, bold: true }}>{name()}</span>
++      <Show when={argument()}>
++        <span style={{ fg: theme.text.base }}>({argument()})</span>
++      </Show>
++    </>
++  )
+   return (
+     <box
+-      border={["left"]}
+       flexShrink={0}
+-      paddingTop={1}
+-      paddingBottom={1}
+-      paddingLeft={2}
+-      paddingRight={2}
+-      gap={1}
+-      backgroundColor={hover() ? theme.decrease(background()) : background()}
+-      customBorderChars={SplitBorder.customBorderChars}
+-      borderColor={theme.background.base}
+       onMouseOver={() => props.onClick && setHover(true)}
+       onMouseOut={() => setHover(false)}
+       onMouseUp={() => {
+@@ -3206,56 +3224,31 @@ function BlockTool(props: BlockToolProps) {
+       }}
+     >
+       <Show
+-        when={props.path}
++        when={props.spinner}
+         fallback={
+-          <Show when={props.title}>
+-            {(title) => (
+-              <Show
+-                when={props.spinner}
+-                fallback={
+-                  <text
+-                    fg={permission() ? theme.text.feedback.warning.base : (props.headerColor ?? theme.text.muted)}
+-                  >
+-                    {title()}
+-                  </text>
+-                }
+-              >
+-                <Spinner color={permission() ? theme.text.feedback.warning.base : theme.text.muted}>
+-                  {title().replace(/^# /, "")}
+-                </Spinner>
+-              </Show>
+-            )}
+-          </Show>
++          <text fg={theme.text.base} wrapMode="none" truncate>
++            <span style={{ fg: permission() ? theme.text.base : theme.text.muted }}>{permission() ? "▲ " : "● "}</span>
++            {header()}
++          </text>
+         }
+       >
+-        {(path) => (
+-          <box flexDirection="row" gap={1} minWidth={0}>
+-            <Show
+-              when={props.spinner}
+-              fallback={
+-                <text
+-                  flexShrink={0}
+-                  fg={permission() ? theme.text.feedback.warning.base : (props.headerColor ?? theme.text.muted)}
+-                >
+-                  {path().label}
+-                </text>
+-              }
+-            >
+-              <Spinner color={permission() ? theme.text.feedback.warning.base : theme.text.muted}>
+-                {path().label.replace(/^# /, "")}
+-              </Spinner>
+-            </Show>
+-            <FilePath
+-              value={path().value}
+-              maxWidth={Math.max(2, ctx.width - 6 - stringWidth(path().label) - (props.spinner ? 2 : 0))}
+-              fg={permission() ? theme.text.feedback.warning.base : (props.headerColor ?? theme.text.muted)}
+-            />
+-          </box>
+-        )}
++        <Spinner color={permission() ? theme.text.base : theme.text.muted}>
++          {name()}
++          {argument() ? `(${argument()})` : ""}
++        </Spinner>
+       </Show>
+-      {props.children}
++      <Show when={props.summary}>
++        <text fg={hover() ? theme.text.base : theme.text.muted} wrapMode="none" truncate>
++          <span style={{ fg: theme.text.faint }}>{"  └ "}</span>
++          {props.summary}
++        </text>
++      </Show>
++      <box paddingLeft={2}>{props.children}</box>
+       <Show when={error()}>
+-        <text fg={props.errorColor ?? theme.text.feedback.error.base}>{error()}</text>
++        <text fg="#111111" bg={theme.text.base} wrapMode="word">
++          {" ✗ "}
++          {error()}{" "}
++        </text>
+       </Show>
+     </box>
+   )
+@@ -3400,8 +3393,15 @@ function ShellDisplay(props: {
+   }
+ 
+   return (
+-    <BlockTool part={props.part} error={props.error} onClick={expandable() ? toggle : undefined}>
+-      <box gap={1}>
++    <BlockTool
++      part={props.part}
++      name="Shell"
++      arg={(props.command ?? "").replace(/\s+/g, " ").slice(0, 120)}
++      spinner={isRunning()}
++      error={props.error}
++      onClick={expandable() ? toggle : undefined}
++    >
++      <box>
+         <Show
+           when={props.command}
+           fallback={
+@@ -3412,33 +3412,20 @@ function ShellDisplay(props: {
+             )
+           }
+         >
+-          <Show
+-            when={isRunning()}
+-            fallback={
+-              <text
+-                fg={theme.text.base}
+-                wrapMode={expanded() ? "word" : "char"}
+-                maxHeight={expanded() ? undefined : 2}
+-              >
+-                {limitedInput()}
++          <Show when={limitedOutput()}>
++            <box flexDirection="row">
++              <text fg={theme.text.faint} flexShrink={0}>
++                {"└ "}
+               </text>
+-            }
+-          >
+-            <box flexDirection="row" gap={1}>
+-              <Spinner color={color()} />
+-              <text
+-                fg={color()}
+-                wrapMode={expanded() ? "word" : "char"}
+-                maxHeight={expanded() ? undefined : 2}
+-                flexGrow={1}
+-                minWidth={0}
+-              >
+-                {limitedInput()}
++              <text fg={theme.text.muted} flexGrow={1} minWidth={0}>
++                {limitedOutput()}
+               </text>
+             </box>
+           </Show>
+-          <Show when={limitedOutput()}>
+-            <text fg={theme.text.muted}>{limitedOutput()}</text>
++          <Show when={!expanded() && collapsed().overflow}>
++            <text fg={theme.text.faint}>
++              {`  … +${Math.max(1, output().split("\n").length - limitedOutput().split("\n").length)} lines (click to expand)`}
++            </text>
+           </Show>
+         </Show>
+         <Show when={props.background}>
+@@ -3478,7 +3465,7 @@ function Write(props: ToolProps) {
+       </Match>
+       <Match when={true}>
+         <InlineTool icon="←" pending="Preparing write…" complete={stringValue(props.input.path)} part={props.part}>
+-          Write {pathFormatter.format(stringValue(props.input.path))}
++          <b>Write</b>({pathFormatter.format(stringValue(props.input.path))})
+         </InlineTool>
+       </Match>
+     </Switch>
+@@ -3489,8 +3476,8 @@ function Glob(props: ToolProps) {
+   const pathFormatter = usePathFormatter()
+   return (
+     <InlineTool icon="✱" pending="Finding files…" complete={stringValue(props.input.pattern)} part={props.part}>
+-      Glob "{stringValue(props.input.pattern)}"{" "}
+-      <Show when={stringValue(props.input.path)}>in {pathFormatter.format(stringValue(props.input.path))} </Show>
++      <b>Glob</b>({stringValue(props.input.pattern)}
++      <Show when={stringValue(props.input.path)}> in {pathFormatter.format(stringValue(props.input.path))}</Show>){" "}
+       <Show when={finiteNumber(props.metadata.count)}>
+         ({finiteNumber(props.metadata.count)} {finiteNumber(props.metadata.count) === 1 ? "match" : "matches"})
+       </Show>
+@@ -3517,11 +3504,12 @@ function Read(props: ToolProps) {
+         spinner={isRunning()}
+         part={props.part}
+       >
+-        Read {pathFormatter.format(stringValue(props.input.path))}
++        <b>Read</b>({pathFormatter.format(stringValue(props.input.path))}
+         <Show when={props.input.offset !== undefined || props.input.limit !== undefined}>
+           :{finiteNumber(props.input.offset) || 1}-
+           {props.input.limit ? (finiteNumber(props.input.offset) || 1) + (finiteNumber(props.input.limit) || 0) - 1 : ""}
+         </Show>
++        )
+       </InlineTool>
+       <For each={loaded()}>
+         {(filepath) => (
+@@ -3540,8 +3528,8 @@ function Grep(props: ToolProps) {
+   const pathFormatter = usePathFormatter()
+   return (
+     <InlineTool icon="✱" pending="Searching content…" complete={stringValue(props.input.pattern)} part={props.part}>
+-      Grep "{stringValue(props.input.pattern)}"{" "}
+-      <Show when={stringValue(props.input.path)}>in {pathFormatter.format(stringValue(props.input.path))} </Show>
++      <b>Grep</b>({stringValue(props.input.pattern)}
++      <Show when={stringValue(props.input.path)}> in {pathFormatter.format(stringValue(props.input.path))}</Show>){" "}
+       <Show when={finiteNumber(props.metadata.matches)}>
+         ({finiteNumber(props.metadata.matches)} {finiteNumber(props.metadata.matches) === 1 ? "match" : "matches"})
+       </Show>
+@@ -3552,7 +3540,7 @@ function Grep(props: ToolProps) {
+ function WebFetch(props: ToolProps) {
+   return (
+     <InlineTool icon="%" pending="Fetching from the web…" complete={stringValue(props.input.url)} part={props.part}>
+-      WebFetch {stringValue(props.input.url)}
++      <b>WebFetch</b>({stringValue(props.input.url)})
+     </InlineTool>
+   )
+ }
+@@ -3761,7 +3749,11 @@ function Edit(props: ToolProps) {
+     <Switch>
+       <Match when={file()}>
+         {(item) => (
+-          <BlockTool path={{ label: "← Edit", value: pathFormatter.format(path()) }} part={props.part}>
++          <BlockTool
++            path={{ label: "← Edit", value: pathFormatter.format(path()) }}
++            summary={`${item().additions ?? 0} added, ${item().deletions ?? 0} removed`}
++            part={props.part}
++          >
+             <box paddingLeft={1} paddingRight={1}>
+               <PatchDiff
+                 diff={item().patch}
+diff --git a/packages/tui/src/routes/session/message-parts.tsx b/packages/tui/src/routes/session/message-parts.tsx
+index ee719429..0abdc04d 100644
+--- a/packages/tui/src/routes/session/message-parts.tsx
++++ b/packages/tui/src/routes/session/message-parts.tsx
+@@ -223,7 +223,11 @@ export function TextPart(props: {
+   }))
+   return (
+     <Show when={props.part.text.trim()}>
+-      <box paddingLeft={3} flexShrink={0}>
++      <box flexShrink={0} flexDirection="row">
++        <text fg={theme.text.base} flexShrink={0} width={2}>
++          {"● "}
++        </text>
++        <box flexGrow={1} minWidth={0}>
+         {/* Configure custom nodes before parsing; apply content before streaming so completion keeps the final tokens. */}
+         <markdown
+           ref={(renderable) => {
+@@ -238,8 +242,8 @@ export function TextPart(props: {
+           tableOptions={{ style: "grid", cellPaddingX: 1, borderColor: theme.border.base }}
+           conceal={ctx.markdownMode() === "rendered"}
+           fg={theme.markdown.text}
+-          bg={theme.background.base}
+         />
++        </box>
+       </box>
+       <SessionMedia match={inPart(props.message.id, props.partID)} />
+     </Show>
+@@ -294,7 +298,7 @@ export function InlineToolRow(props: {
+   onMouseUp?: (event: MouseEvent) => void
+ }) {
+   return (
+-    <box paddingLeft={3} onMouseOver={props.onMouseOver} onMouseOut={props.onMouseOut} onMouseUp={props.onMouseUp}>
++    <box paddingLeft={0} onMouseOver={props.onMouseOver} onMouseOut={props.onMouseOut} onMouseUp={props.onMouseUp}>
+       <Switch>
+         <Match when={props.spinner}>
+           <Show when={props.status} fallback={<Spinner color={props.color} children={props.children} />}>
+@@ -316,7 +320,7 @@ export function InlineToolRow(props: {
+                 fg={props.failed ? props.errorColor : (props.iconColor ?? props.color)}
+                 attributes={props.denied ? TextAttributes.STRIKETHROUGH : undefined}
+               >
+-                {props.icon}
++                {"●"}
+               </text>
+               <Show
+                 when={props.status}
+diff --git a/packages/tui/src/ui/toast.tsx b/packages/tui/src/ui/toast.tsx
+index b0ca8092..4584c414 100644
+--- a/packages/tui/src/ui/toast.tsx
++++ b/packages/tui/src/ui/toast.tsx
+@@ -27,6 +27,9 @@ function ToastSurface(props: {
+   const dimensions = useTerminalDimensions()
+   const renderer = useRenderer()
+   const [hovered, setHovered] = createSignal(false)
++  // obl: warnings and errors are inverse (dark on light), notices are light on #333333; no hue.
++  const inverse = () => props.toast.variant === "warning" || props.toast.variant === "error"
++  const ink = () => (inverse() ? "#111111" : theme.text.base)
+   const hover = (value: boolean) => {
+     setHovered(value)
+     props.onHover?.(value)
+@@ -37,7 +40,7 @@ function ToastSurface(props: {
+       marginLeft={2}
+       wrapMode="none"
+       attributes={hovered() && props.toast.action ? TextAttributes.BOLD : undefined}
+-      fg={hovered() ? theme.text.action.primary.base : theme.text.muted}
++      fg={inverse() ? "#333333" : hovered() ? theme.text.action.primary.base : theme.text.muted}
+     >
+       {props.toast.action ? `› ${props.toast.action.label}` : "x"}
+     </text>
+@@ -53,7 +56,7 @@ function ToastSurface(props: {
+       maxWidth={Math.min(60, dimensions().width - 6)}
+       justifyContent="center"
+       alignItems="flex-start"
+-      borderColor={theme.text.feedback[props.toast.variant].base}
++      borderColor={inverse() ? theme.text.base : "#333333"}
+       border={["left", "right"]}
+       customBorderChars={SplitBorder.customBorderChars}
+       renderAfter={function () {
+@@ -77,13 +80,13 @@ function ToastSurface(props: {
+         paddingRight={2}
+         paddingTop={1}
+         paddingBottom={1}
+-        backgroundColor={theme.background.raised.high}
++        backgroundColor={inverse() ? theme.text.base : "#333333"}
+       >
+         <Show
+           when={props.toast.title}
+           fallback={
+             <box flexDirection="row" width="100%">
+-              <text fg={theme.text.base} wrapMode="word" flexGrow={1}>
++              <text fg={ink()} wrapMode="word" flexGrow={1}>
+                 {props.toast.message}
+               </text>
+               {affordance()}
+@@ -91,18 +94,18 @@ function ToastSurface(props: {
+           }
+         >
+           <box flexDirection="row" width="100%" marginBottom={1}>
+-            <text attributes={TextAttributes.BOLD} fg={theme.text.base}>
+-              {props.toast.title}
++            <text attributes={TextAttributes.BOLD} fg={ink()}>
++              {props.toast.variant === "error" ? "✗ " : ""}{props.toast.title}
+             </text>
+             <box flexGrow={1} />
+             {affordance()}
+           </box>
+-          <text fg={theme.text.base} wrapMode="word" width="100%">
++          <text fg={ink()} wrapMode="word" width="100%">
+             {props.toast.message}
+           </text>
+         </Show>
+         <Show when={props.pending}>
+-          <text fg={theme.text.muted} marginTop={1}>
++          <text fg={inverse() ? "#333333" : theme.text.muted} marginTop={1}>
+             +{props.pending} more
+           </text>
+         </Show>

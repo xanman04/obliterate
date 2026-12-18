@@ -1,0 +1,376 @@
+{
+  "$schema": "https://opencode.ai/theme.json",
+  "base": {
+    "categorical": [
+      "ink",
+      "txt",
+      "dim",
+      "mid"
+    ],
+    "text": {
+      "base": "#141414",
+      "muted": "#5e5e5e",
+      "faint": "#a8a8a8",
+      "action": {
+        "primary": {
+          "base": "#3a3a3a",
+          "$disabled": "#a8a8a8",
+          "$focused": "#ffffff",
+          "$selected": "#141414"
+        },
+        "secondary": {
+          "base": "#5e5e5e",
+          "$hovered": "#141414",
+          "$focused": "#141414"
+        },
+        "destructive": {
+          "base": "#ffffff",
+          "$disabled": "#5e5e5e"
+        }
+      },
+      "formfield": {
+        "base": "#141414",
+        "$hovered": "#141414",
+        "$focused": "#141414",
+        "$pressed": "#141414",
+        "$disabled": "#5e5e5e",
+        "$selected": "#141414"
+      },
+      "feedback": {
+        "error": {
+          "base": "#141414"
+        },
+        "warning": {
+          "base": "#141414"
+        },
+        "success": {
+          "base": "#141414"
+        },
+        "info": {
+          "base": "#141414"
+        }
+      }
+    },
+    "background": {
+      "base": "transparent",
+      "selection": "#cccccc",
+      "raised": {
+        "base": "#e8e8e8",
+        "high": "#dedede",
+        "max": "#cccccc"
+      },
+      "action": {
+        "primary": {
+          "base": "transparent",
+          "$hovered": "#dedede",
+          "$focused": "#141414",
+          "$selected": "#dedede"
+        },
+        "secondary": {
+          "base": "transparent"
+        },
+        "destructive": {
+          "base": "#141414"
+        }
+      },
+      "formfield": {
+        "base": "transparent"
+      },
+      "feedback": {
+        "error": {
+          "base": "transparent"
+        },
+        "warning": {
+          "base": "transparent"
+        },
+        "success": {
+          "base": "transparent"
+        },
+        "info": {
+          "base": "transparent"
+        }
+      }
+    },
+    "border": {
+      "base": "#a8a8a8"
+    },
+    "scrollbar": {
+      "base": "#a8a8a8"
+    },
+    "diff": {
+      "text": {
+        "added": "#141414",
+        "removed": "#5e5e5e",
+        "context": "#5e5e5e",
+        "hunkHeader": "#5e5e5e"
+      },
+      "background": {
+        "added": "#dedede",
+        "removed": "transparent",
+        "context": "transparent"
+      },
+      "highlight": {
+        "added": "#141414",
+        "removed": "#5e5e5e"
+      },
+      "lineNumber": {
+        "text": "#4a4a4a",
+        "background": {
+          "added": "#dedede",
+          "removed": "transparent"
+        }
+      }
+    },
+    "syntax": {
+      "comment": "#4a4a4a",
+      "keyword": "#141414",
+      "function": "#141414",
+      "variable": "#3a3a3a",
+      "string": "#4a4a4a",
+      "number": "#141414",
+      "type": "#141414",
+      "operator": "#4a4a4a",
+      "punctuation": "#4a4a4a"
+    },
+    "markdown": {
+      "text": "#3a3a3a",
+      "heading": "#141414",
+      "link": "#141414",
+      "linkText": "#3a3a3a",
+      "code": "#141414",
+      "blockQuote": "#5e5e5e",
+      "emphasis": "#141414",
+      "strong": "#141414",
+      "horizontalRule": "#5e5e5e",
+      "listItem": "#3a3a3a",
+      "listEnumeration": "#3a3a3a",
+      "image": "#3a3a3a",
+      "imageText": "#3a3a3a",
+      "codeBlock": "#3a3a3a"
+    },
+    "@dialog": {
+      "background": {
+        "base": "#fafafa"
+      }
+    }
+  },
+  "light": {
+    "hue": {
+      "gray": {
+        "100": "#141414",
+        "200": "#3a3a3a",
+        "300": "#5e5e5e",
+        "400": "#a8a8a8",
+        "500": "#cccccc",
+        "600": "#dedede",
+        "700": "#e8e8e8",
+        "800": "#f1f1f1",
+        "900": "#fafafa"
+      },
+      "bright": {
+        "100": "#141414",
+        "200": "#3a3a3a",
+        "300": "#5e5e5e",
+        "400": "#141414",
+        "500": "#cccccc",
+        "600": "#dedede",
+        "700": "#e8e8e8",
+        "800": "#f1f1f1",
+        "900": "#fafafa"
+      },
+      "accent": "$hue.bright",
+      "interactive": "$hue.bright",
+      "neutral": "$hue.gray",
+      "ink": {
+        "100": "#141414",
+        "200": "#3a3a3a",
+        "300": "#5e5e5e",
+        "400": "#141414",
+        "500": "#cccccc",
+        "600": "#dedede",
+        "700": "#e8e8e8",
+        "800": "#f1f1f1",
+        "900": "#fafafa"
+      },
+      "txt": {
+        "100": "#141414",
+        "200": "#3a3a3a",
+        "300": "#5e5e5e",
+        "400": "#3a3a3a",
+        "500": "#cccccc",
+        "600": "#dedede",
+        "700": "#e8e8e8",
+        "800": "#f1f1f1",
+        "900": "#fafafa"
+      },
+      "dim": {
+        "100": "#141414",
+        "200": "#3a3a3a",
+        "300": "#5e5e5e",
+        "400": "#5e5e5e",
+        "500": "#cccccc",
+        "600": "#dedede",
+        "700": "#e8e8e8",
+        "800": "#f1f1f1",
+        "900": "#fafafa"
+      },
+      "mid": {
+        "100": "#141414",
+        "200": "#3a3a3a",
+        "300": "#5e5e5e",
+        "400": "#5e5e5e",
+        "500": "#cccccc",
+        "600": "#dedede",
+        "700": "#e8e8e8",
+        "800": "#f1f1f1",
+        "900": "#fafafa"
+      }
+    },
+    "text": {
+      "base": "#141414",
+      "muted": "#5e5e5e",
+      "faint": "#a8a8a8",
+      "action": {
+        "primary": {
+          "base": "#3a3a3a",
+          "$disabled": "#a8a8a8",
+          "$focused": "#ffffff",
+          "$selected": "#141414"
+        },
+        "secondary": {
+          "base": "#5e5e5e",
+          "$hovered": "#141414",
+          "$focused": "#141414"
+        },
+        "destructive": {
+          "base": "#ffffff",
+          "$disabled": "#5e5e5e"
+        }
+      },
+      "formfield": {
+        "base": "#141414",
+        "$hovered": "#141414",
+        "$focused": "#141414",
+        "$pressed": "#141414",
+        "$disabled": "#5e5e5e",
+        "$selected": "#141414"
+      },
+      "feedback": {
+        "error": {
+          "base": "#141414"
+        },
+        "warning": {
+          "base": "#141414"
+        },
+        "success": {
+          "base": "#141414"
+        },
+        "info": {
+          "base": "#141414"
+        }
+      }
+    },
+    "background": {
+      "base": "transparent",
+      "selection": "#cccccc",
+      "raised": {
+        "base": "#e8e8e8",
+        "high": "#dedede",
+        "max": "#cccccc"
+      },
+      "action": {
+        "primary": {
+          "base": "transparent",
+          "$hovered": "#dedede",
+          "$focused": "#141414",
+          "$selected": "#dedede"
+        },
+        "secondary": {
+          "base": "transparent"
+        },
+        "destructive": {
+          "base": "#141414"
+        }
+      },
+      "formfield": {
+        "base": "transparent"
+      },
+      "feedback": {
+        "error": {
+          "base": "transparent"
+        },
+        "warning": {
+          "base": "transparent"
+        },
+        "success": {
+          "base": "transparent"
+        },
+        "info": {
+          "base": "transparent"
+        }
+      }
+    },
+    "border": {
+      "base": "#a8a8a8"
+    },
+    "scrollbar": {
+      "base": "#a8a8a8"
+    },
+    "diff": {
+      "text": {
+        "added": "#141414",
+        "removed": "#5e5e5e",
+        "context": "#5e5e5e",
+        "hunkHeader": "#5e5e5e"
+      },
+      "background": {
+        "added": "#dedede",
+        "removed": "transparent",
+        "context": "transparent"
+      },
+      "highlight": {
+        "added": "#141414",
+        "removed": "#5e5e5e"
+      },
+      "lineNumber": {
+        "text": "#4a4a4a",
+        "background": {
+          "added": "#dedede",
+          "removed": "transparent"
+        }
+      }
+    },
+    "syntax": {
+      "comment": "#4a4a4a",
+      "keyword": "#141414",
+      "function": "#141414",
+      "variable": "#3a3a3a",
+      "string": "#4a4a4a",
+      "number": "#141414",
+      "type": "#141414",
+      "operator": "#4a4a4a",
+      "punctuation": "#4a4a4a"
+    },
+    "markdown": {
+      "text": "#3a3a3a",
+      "heading": "#141414",
+      "link": "#141414",
+      "linkText": "#3a3a3a",
+      "code": "#141414",
+      "blockQuote": "#5e5e5e",
+      "emphasis": "#141414",
+      "strong": "#141414",
+      "horizontalRule": "#5e5e5e",
+      "listItem": "#3a3a3a",
+      "listEnumeration": "#3a3a3a",
+      "image": "#3a3a3a",
+      "imageText": "#3a3a3a",
+      "codeBlock": "#3a3a3a"
+    },
+    "@dialog": {
+      "background": {
+        "base": "#fafafa"
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+#!/usr/bin/python3 -I
+# In-sandbox client for the escalation broker (UX only, like the git shim: the broker
+# decides everything). usage:
+#   obl-escalate (--net | --write DIR) [--cwd DIR] [--reason TEXT] -- ARGV...
+import json, os, socket, sys
+
+args, cap, cwd, reason = sys.argv[1:], None, os.getcwd(), None
+while args and args[0] != "--":
+    if args[0] == "--net":
+        cap = {"kind": "network"}; args = args[1:]
+    elif args[0] == "--write" and len(args) > 1:
+        cap = {"kind": "write", "path": args[1]}; args = args[2:]
+    elif args[0] == "--cwd" and len(args) > 1:
+        cwd = args[1]; args = args[2:]
+    elif args[0] == "--reason" and len(args) > 1:
+        reason = args[1]; args = args[2:]
+    else:
+        sys.exit("usage: obl-escalate (--net | --write DIR) [--cwd DIR] [--reason TEXT] -- ARGV...")
+argv = args[1:]
+if cap is None or not argv:
+    sys.exit("usage: obl-escalate (--net | --write DIR) [--cwd DIR] [--reason TEXT] -- ARGV...")
+req = {"op": "escalate", "argv": argv, "cwd": cwd, "capability": cap}
+if reason is not None:
+    req["reason"] = reason
+data = b""
+try:
+    s = socket.socket(socket.AF_UNIX)
+    s.connect(os.environ.get("OBL_BROKER_SOCK", "/run/obl/broker.sock"))
+    try:
+        s.sendall((json.dumps(req) + "\n").encode("utf-8", "surrogateescape"))
+    except (BrokenPipeError, ConnectionResetError):
+        pass                   # a busy broker answers and hangs up without reading: the answer is there
+    while not data.endswith(b"\n"):
+        chunk = s.recv(65536)
+        if not chunk:
+            break
+        data += chunk
+    r = json.loads(data)
+except (OSError, ValueError) as e:
+    r = {"rc": 126, "out": f"obl-escalate: no answer from the broker ({e.__class__.__name__}); nothing was run\n",
+         "verdict": "error"}
+sys.stdout.write(r["out"])
+sys.stdout.write("[verdict %s]\n" % r.get("verdict"))
+sys.exit(r["rc"])

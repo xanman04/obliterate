@@ -1,0 +1,177 @@
+diff --git a/packages/cli/script/build.ts b/packages/cli/script/build.ts
+index 6e5b6391..a1542ca7 100755
+--- a/packages/cli/script/build.ts
++++ b/packages/cli/script/build.ts
+@@ -19,6 +19,8 @@ import { bundledModelsSnapshot, modelsSnapshotPlugin } from "../../core/script/m
+ 
+ const dir = path.resolve(import.meta.dirname, "..")
+ const binary = "opencode"
++// File name of the compiled executable; `binary` stays the upstream target-name prefix.
++const outBinary = "obl"
+ const outdir = path.resolve(
+   dir,
+   process.argv.find((arg) => arg.startsWith("--outdir="))?.slice("--outdir=".length) ?? "dist",
+@@ -228,10 +230,10 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
+       autoloadPackageJson: true,
+       target: target.replace(binary, "bun") as Bun.Build.CompileTarget,
+       ...(executablePath ? { executablePath } : {}),
+-      outfile: path.join(outdir, name, "bin", binary),
++      outfile: path.join(outdir, name, "bin", outBinary),
+       execArgv: [
+         "--smol",
+-        `--user-agent=opencode/${Script.channel}/${Script.version}/cli`,
++        `--user-agent=obl/${Script.channel}/${Script.version}/cli`,
+         "--use-system-ca",
+         "--no-warnings",
+         "--",
+@@ -240,7 +242,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
+     },
+     define: {
+       OPENCODE_VERSION: `'${Script.version}'`,
+-      OPENCODE_CLI_NAME: "'opencode'",
++      OPENCODE_CLI_NAME: "'obl'",
+       OPENCODE_CHANNEL: `'${Script.channel}'`,
+       OPENCODE_ARTIFACT: `'cli'`,
+       ...(highlights ? { OPENCODE_RELEASE_HIGHLIGHTS: JSON.stringify(highlights) } : {}),
+@@ -256,7 +258,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
+     process.exit(1)
+   }
+   verifySimulationGraph(simulationInputs)
+-  await NativeArch.verify(path.join(outdir, name, "bin", item.os === "win32" ? `${binary}.exe` : binary), item.arch)
++  await NativeArch.verify(path.join(outdir, name, "bin", item.os === "win32" ? `${outBinary}.exe` : outBinary), item.arch)
+ 
+   await Bun.write(
+     path.join(outdir, name, "package.json"),
+diff --git a/packages/cli/src/database-path.ts b/packages/cli/src/database-path.ts
+index 958449c3..026e0594 100644
+--- a/packages/cli/src/database-path.ts
++++ b/packages/cli/src/database-path.ts
+@@ -4,10 +4,10 @@ import { OPENCODE_CHANNEL } from "./version"
+ export function databasePath(data: string) {
+   const filename =
+     process.env.OPENCODE_DB ??
+-    (["latest", "dev", "beta", "next", "prod"].includes(OPENCODE_CHANNEL) ||
++    (["latest", "dev", "beta", "next", "prod", "obl"].includes(OPENCODE_CHANNEL) ||
+     process.env.OPENCODE_DISABLE_CHANNEL_DB === "1" ||
+     process.env.OPENCODE_DISABLE_CHANNEL_DB === "true"
+-      ? "opencode.db"
+-      : `opencode-${OPENCODE_CHANNEL.replace(/[^a-zA-Z0-9._-]/g, "-")}.db`)
++      ? "obl.db"
++      : `obl-${OPENCODE_CHANNEL.replace(/[^a-zA-Z0-9._-]/g, "-")}.db`)
+   return filename === ":memory:" ? filename : path.resolve(data, filename)
+ }
+diff --git a/packages/cli/src/services/server-connection.ts b/packages/cli/src/services/server-connection.ts
+index bb18f10e..1a57efc4 100644
+--- a/packages/cli/src/services/server-connection.ts
++++ b/packages/cli/src/services/server-connection.ts
+@@ -35,7 +35,7 @@ export const resolve = Effect.fn("cli.server-connection.resolve")(function* (arg
+     const password = yield* Env.password
+     const endpoint = {
+       url: server,
+-      auth: password ? { type: "basic" as const, username: "opencode", password: Redacted.value(password) } : undefined,
++      auth: password ? { type: "basic" as const, username: "obl", password: Redacted.value(password) } : undefined,
+     } satisfies Endpoint
+     const client = OpenCode.make({ baseUrl: endpoint.url, headers: Service.headers(endpoint) })
+     const health = yield* Effect.tryPromise({
+diff --git a/packages/cli/src/services/service-config.ts b/packages/cli/src/services/service-config.ts
+index 4e70b04c..b61d73e4 100644
+--- a/packages/cli/src/services/service-config.ts
++++ b/packages/cli/src/services/service-config.ts
+@@ -66,6 +66,7 @@ export function defaultPort(channel = OPENCODE_CHANNEL, platform = process.platf
+ function channelPort(channel: string) {
+   if (channel === "latest" || channel === "dev" || channel === "beta" || channel === "next") return 0xc0de
+   if (channel === "local") return 0xc0df
++  if (channel === "obl") return 0xc0e0
+   return 10_000 + (Number.parseInt(Hash.fast(channel).slice(0, 8), 16) % 50_000)
+ }
+ 
+diff --git a/packages/cli/src/services/standalone.ts b/packages/cli/src/services/standalone.ts
+index 2e4cbc1c..d741d204 100644
+--- a/packages/cli/src/services/standalone.ts
++++ b/packages/cli/src/services/standalone.ts
+@@ -50,7 +50,7 @@ const makeEndpoint = Effect.fn("cli.standalone.endpoint")(
+     const ready = yield* Effect.tryPromise(() => decodeReady(output))
+     return {
+       url: ready.url,
+-      auth: { type: "basic" as const, username: "opencode", password },
++      auth: { type: "basic" as const, username: "obl", password },
+       pid: proc.pid,
+       exited: proc.exitCode,
+     }
+diff --git a/packages/cli/src/services/updater.ts b/packages/cli/src/services/updater.ts
+index 0c38bab2..d36714e4 100644
+--- a/packages/cli/src/services/updater.ts
++++ b/packages/cli/src/services/updater.ts
+@@ -202,7 +202,7 @@ const make = Effect.gen(function* () {
+         Effect.orElseSucceed(() => undefined),
+       ),
+     )
+-    return values.findLast((value) => value !== undefined) ?? "notify"
++    return values.findLast((value) => value !== undefined) ?? "disable"
+   })
+ 
+   const exec = Effect.fnUntraced(function* (command: string[], timeout: Duration.Input = "30 seconds") {
+diff --git a/packages/cli/src/version.ts b/packages/cli/src/version.ts
+index 54caec49..61ec8540 100644
+--- a/packages/cli/src/version.ts
++++ b/packages/cli/src/version.ts
+@@ -6,7 +6,7 @@ declare const OPENCODE_ARTIFACT: string
+ declare const OPENCODE_RELEASE_HIGHLIGHTS: string
+ 
+ const version = typeof OPENCODE_VERSION === "string" ? OPENCODE_VERSION : "local"
+-const channel = typeof OPENCODE_CHANNEL === "string" ? OPENCODE_CHANNEL : "local"
++const channel = typeof OPENCODE_CHANNEL === "string" ? OPENCODE_CHANNEL : "obl"
+ const artifact = typeof OPENCODE_ARTIFACT === "string" ? OPENCODE_ARTIFACT : "cli"
+ // Stable release builds embed the release notes' Highlights; every other build has none.
+ const highlights =
+diff --git a/packages/script/src/index.ts b/packages/script/src/index.ts
+index 6af860b9..a830f213 100644
+--- a/packages/script/src/index.ts
++++ b/packages/script/src/index.ts
+@@ -23,6 +23,7 @@ const env = {
+ }
+ const CHANNEL = await (async () => {
+   if (env.OPENCODE_CHANNEL) return env.OPENCODE_CHANNEL
++  if (!env.OPENCODE_VERSION) return "obl"
+   if (env.OPENCODE_VERSION && !env.OPENCODE_VERSION.startsWith("0.0.0-")) return "latest"
+   const branch = await $`git branch --show-current`.text().then((x) => x.trim())
+   if (!branch) return "detached"
+diff --git a/packages/server/src/auth.ts b/packages/server/src/auth.ts
+index c6ffbb75..ce1d1aa0 100644
+--- a/packages/server/src/auth.ts
++++ b/packages/server/src/auth.ts
+@@ -19,7 +19,7 @@ export const FILE_TICKET_TTL_SECONDS = 60 * 60
+ 
+ export class Config extends Context.Service<Config, Info>()("@opencode/ServerAuthConfig") {
+   static configLayer(input: Pick<Info, "password">) {
+-    return Layer.succeed(this, this.of({ ...input, username: "opencode" }))
++    return Layer.succeed(this, this.of({ ...input, username: "obl" }))
+   }
+ 
+   static get layer() {
+diff --git a/packages/server/src/process.ts b/packages/server/src/process.ts
+index b9940622..a172ac59 100644
+--- a/packages/server/src/process.ts
++++ b/packages/server/src/process.ts
+@@ -219,7 +219,7 @@ function dispatch(
+   urls: () => ReadonlyArray<string>,
+   tmp: string,
+ ): App {
+-  const auth = ServerAuth.Config.of({ password: Option.some(password), username: "opencode" })
++  const auth = ServerAuth.Config.of({ password: Option.some(password), username: "obl" })
+   return Effect.gen(function* () {
+     const request = yield* HttpServerRequest.HttpServerRequest
+     const url = rawRequestURL(request.url)
+diff --git a/packages/util/src/global.ts b/packages/util/src/global.ts
+index 5fe51f82..d8ee8cdf 100644
+--- a/packages/util/src/global.ts
++++ b/packages/util/src/global.ts
+@@ -9,7 +9,7 @@ import { roots } from "#global-roots"
+ import { Flock } from "./flock.js"
+ import { makeGlobalNode } from "./effect/app-node.js"
+ 
+-const app = "opencode"
++const app = "obl"
+ const { data, cache, config, state, tmp } = roots(app)
+ 
+ const paths = {

@@ -1,0 +1,15 @@
+diff --git a/packages/tui/src/plugin/discovery.ts b/packages/tui/src/plugin/discovery.ts
+index 4fef4b1a..4996896c 100644
+--- a/packages/tui/src/plugin/discovery.ts
++++ b/packages/tui/src/plugin/discovery.ts
+@@ -10,7 +10,9 @@ export async function localPluginDirectories(cwd: string, configDirectory: strin
+   const projectConfig = path.join(projectDirectory, ".opencode")
+   // obl: no TUI plugins from the project tree when project config dirs are disabled.
+   const project = process.env.OBL_DISABLE_PROJECT_CONFIG_DIRS === "1" ? [] : projectConfigDirectories(projectDirectory, cwd)
+-  const directories = [configDirectory, ...project]
++  // obl: the bundle directory's plugins/ (obl-ui and the like) load before the user's and the project's.
++  const bundle = process.env.OBL_BUNDLE_DIR ? [path.resolve(process.env.OBL_BUNDLE_DIR)] : []
++  const directories = [...bundle, configDirectory, ...project]
+   const exists = await Promise.all(
+     directories.map(async (directory) => {
+       if (directory === configDirectory || directory === projectConfig) return true

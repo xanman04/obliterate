@@ -1,0 +1,15 @@
+{
+  "name": "Obliterate",
+  "command": "obl",
+  "version": "0.1.0",
+  "tagline": "sandboxed · metered · yours",
+  "logo": [
+    "      ┃     ┃       ",
+    "┏━━┓  ┣━━┓  ┃       ",
+    "┃  ┃  ┃  ┃  ┃    ▐█▌",
+    "┗━━┛  ┗━━┛  ┗━╸  ▐█▌"
+  ],
+  "logoSmall": [
+    "obl ▮"
+  ]
+}

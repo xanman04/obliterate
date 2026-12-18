@@ -1,0 +1,59 @@
+diff --git a/packages/cli/src/server-process.ts b/packages/cli/src/server-process.ts
+index b3728512..1efea141 100644
+--- a/packages/cli/src/server-process.ts
++++ b/packages/cli/src/server-process.ts
+@@ -117,7 +117,8 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
+           models: {
+             url: process.env.OPENCODE_MODELS_URL,
+             file: process.env.OPENCODE_MODELS_PATH,
+-            fetch: !truthy(process.env.OPENCODE_DISABLE_MODELS_FETCH),
++            // obl: never fetch the catalogue from the sandbox (no network); the bundled snapshot is used.
++            fetch: !truthy(process.env.OPENCODE_DISABLE_MODELS_FETCH) && process.env.OBL_SANDBOX !== "1",
+           },
+           config: {
+             directory: process.env.OPENCODE_CONFIG_DIR,
+diff --git a/packages/tui/src/parsers-config.ts b/packages/tui/src/parsers-config.ts
+index 3c1012ca..439aa5f7 100644
+--- a/packages/tui/src/parsers-config.ts
++++ b/packages/tui/src/parsers-config.ts
+@@ -1,4 +1,33 @@
+-export default {
++import path from "node:path"
++import { existsSync } from "node:fs"
++
++// obl: the sandbox has no network. When OBL_BUNDLE_DIR is set every grammar and query is read from
++// $OBL_BUNDLE_DIR/parsers (filled by scripts/fetch-parsers.sh) and a parser whose files are missing is dropped, so
++// nothing is ever downloaded. Without OBL_BUNDLE_DIR the URLs below are used as upstream does.
++export function localName(filetype: string, kind: string, index: number) {
++  return kind === "wasm" ? `${filetype}.wasm` : `${filetype}.${kind}.${index}.scm`
++}
++
++type Parser = { filetype: string; wasm: string; queries: Record<string, string[]>; [key: string]: unknown }
++
++function localize(config: { parsers: Parser[] }) {
++  const dir = process.env.OBL_BUNDLE_DIR ? path.join(path.resolve(process.env.OBL_BUNDLE_DIR), "parsers") : undefined
++  if (!dir) return config
++  const parsers: Parser[] = []
++  for (const parser of config.parsers) {
++    const wasm = path.join(dir, localName(parser.filetype, "wasm", 0))
++    if (!existsSync(wasm)) continue
++    const queries: Record<string, string[]> = {}
++    for (const [kind, urls] of Object.entries(parser.queries ?? {})) {
++      const files = urls.map((_, index) => path.join(dir, localName(parser.filetype, kind, index)))
++      queries[kind] = files.filter((file) => existsSync(file))
++    }
++    parsers.push({ ...parser, wasm, queries })
++  }
++  return { ...config, parsers }
++}
++
++export const upstream = {
+   // NOTE: FOR markdown, javascript and typescript, we use the opentui built-in parsers
+   // Warn: when taking queries from the nvim-treesitter repo, make sure to include the query dependencies as well
+   //       marked with for example `; inherits: ecma` at the top of the file. Just put the dependencies before the actual query.
+@@ -384,3 +413,5 @@ export default {
+     },
+   ],
+ }
++
++export default localize(upstream as unknown as { parsers: Parser[] })

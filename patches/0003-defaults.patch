@@ -1,0 +1,75 @@
+diff --git a/packages/core/src/config/discovery.ts b/packages/core/src/config/discovery.ts
+index 22fdb97e..3e637c79 100644
+--- a/packages/core/src/config/discovery.ts
++++ b/packages/core/src/config/discovery.ts
+@@ -30,12 +30,14 @@ export function systemDirectory(
+   platform: NodeJS.Platform = process.platform,
+   windowsDirectory = ConfigHost.windowsDirectory,
+ ) {
++  // obl's own bundle directory (`plugins/`, `themes/`); the launcher points this at the installed bundle.
++  if (process.env.OBL_BUNDLE_DIR) return AbsolutePath.make(path.resolve(process.env.OBL_BUNDLE_DIR))
+   if (platform === "darwin") return AbsolutePath.make("/Library/Application Support/opencode")
+   // ProgramData on the drive Windows runs from, never `%ProgramData%`: whoever launches OpenCode sets its environment,
+   // and managed policy must not follow it.
+   if (platform === "win32")
+     return AbsolutePath.make(path.win32.join(path.win32.parse(windowsDirectory()).root, "ProgramData", "opencode"))
+-  return AbsolutePath.make("/etc/opencode")
++  return AbsolutePath.make("/etc/obl")
+ }
+ 
+ /** macOS MDM managed preferences plists, most specific first; the first one present wins. */
+diff --git a/packages/tui/src/context/theme.tsx b/packages/tui/src/context/theme.tsx
+index ab12caba..fcf9ebfc 100644
+--- a/packages/tui/src/context/theme.tsx
++++ b/packages/tui/src/context/theme.tsx
+@@ -121,7 +121,7 @@ type ThemeContextValue = {
+ const [store, setStore] = createStore<State>({
+   mode: "dark",
+   lock: undefined,
+-  active: "opencode",
++  active: "obl",
+   ready: false,
+ })
+ const [themeSources, setThemeSources] = createSignal(allThemes())
+@@ -144,7 +144,7 @@ const themeContext = createSimpleContext({
+         const mode = lock ?? renderer.themeMode ?? props.mode
+         draft.mode = mode
+         draft.lock = lock
+-        draft.active = config.theme?.name || "opencode"
++        draft.active = config.theme?.name || "obl"
+         draft.ready = false
+       }),
+     )
+@@ -153,7 +153,7 @@ const themeContext = createSimpleContext({
+       on(
+         () => config.theme?.name,
+         (name) => {
+-          const theme = name || "opencode"
++          const theme = name || "obl"
+           if (store.active === theme) return
+           setStore("active", theme)
+           if (theme === "system") refreshPalette()
+@@ -177,7 +177,7 @@ const themeContext = createSimpleContext({
+         .then((themes) => {
+           setCustomThemes(themes)
+         })
+-        .catch(() => setStore("active", "opencode"))
++        .catch(() => setStore("active", "obl"))
+     }
+ 
+     onMount(() => {
+diff --git a/packages/tui/src/util/config-directories.ts b/packages/tui/src/util/config-directories.ts
+index da61a345..68efed38 100644
+--- a/packages/tui/src/util/config-directories.ts
++++ b/packages/tui/src/util/config-directories.ts
+@@ -2,7 +2,9 @@ import path from "node:path"
+ import { stat } from "node:fs/promises"
+ 
+ export function configDirectories(config: string, cwd: string) {
+-  return [...new Set([config, ...ancestors(cwd).map((directory) => path.join(directory, ".opencode"))])]
++  // obl's bundled themes come first so the user's own config and project themes override them.
++  const bundle = process.env.OBL_BUNDLE_DIR ? [path.resolve(process.env.OBL_BUNDLE_DIR)] : []
++  return [...new Set([...bundle, config, ...ancestors(cwd).map((directory) => path.join(directory, ".opencode"))])]
+ }
+ 
+ export function projectConfigDirectories(project: string, cwd: string) {
